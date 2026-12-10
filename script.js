@@ -23,69 +23,301 @@ function updateBag(){const count=cart.reduce((s,x)=>s+x.qty,0);$('#bag-count').t
 function drawer(open){$('#bag-drawer').classList.toggle('open',open);$('#drawer-backdrop').classList.toggle('show',open);document.body.classList.toggle('locked',open)}
 function renderCheckout(){if(!cart.length){toast('Your bag is empty');go('collection');return}$('#checkout-items').innerHTML=cart.map(x=>{const p=products.find(y=>y.id===x.id);return `<div class="summary-product"><span>${p.name} × ${x.qty}</span><b>${money(p.price*x.qty)}</b></div>`}).join('');const sub=subtotal(),ship=sub>=1499?0:99;$('#checkout-subtotal').textContent=money(sub);$('#checkout-shipping').textContent=ship?money(ship):'COMPLIMENTARY';$('#checkout-total').textContent=money(sub+ship)}
 function orderSubmit(e){e.preventDefault();if(!cart.length){go('collection');return}const form=new FormData(e.target),sub=subtotal(),shipping=sub>=1499?0:99,order='MM'+Date.now().toString().slice(-8);const details={name:form.get('name'),email:form.get('email'),phone:form.get('phone'),address:form.get('address'),city:form.get('city'),state:form.get('state'),pincode:form.get('pincode'),payment:form.get('payment'),total:sub+shipping};localStorage.setItem('mm_last_order',JSON.stringify({order,details,items:cart}));$('#order-number').textContent=`ORDER REFERENCE · ${order}`;$('#success-details').innerHTML=`<p>${details.name}<br>${details.address}, ${details.city}, ${details.state} — ${details.pincode}</p><p>${details.payment} · ${money(details.total)}</p>`;cart=[];persist();e.target.reset();go('success')}
-function runLensSpray(){
- const canvas=$('#spray-lens'),ctx=canvas?.getContext('2d');if(!canvas||!ctx)return;
- let w=0,h=0,dpr=1,frame=0,start=performance.now(),drops=[],trails=[],mist=[];
- const resize=()=>{dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};
- resize();window.addEventListener('resize',resize,{passive:true});
- const ox=w*.5,oy=h*.43;
- // A brief fine spray, followed by larger, transparent water beads on the lens.
- for(let i=0;i<230;i++){
-   const a=Math.random()*Math.PI*2,speed=1+Math.random()*7;
-   drops.push({x:ox+(Math.random()-.5)*10,y:oy+(Math.random()-.5)*10,
-    vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-1.1,
-    r:1.8+Math.pow(Math.random(),1.7)*6.5,settleX:Math.random()*w,settleY:Math.random()*h,
-    seed:Math.random()*10,delay:Math.random()*.9});
- }
- for(let i=0;i<26;i++)mist.push({x:Math.random()*w,y:Math.random()*h,r:.35+Math.random()*.65,a:.025+Math.random()*.045});
- // A few gravity-pulled rivulets make the moisture read as liquid water, not particles.
- for(let i=0;i<19;i++)trails.push({x:Math.random()*w,y:Math.random()*h*.8,len:18+Math.random()*85,alpha:.08+Math.random()*.12,width:.7+Math.random()*1.4,speed:.12+Math.random()*.3});
- const bead=(x,y,r,alpha)=>{
-   if(r<.5)return;
-   // Dark refractive rim, transparent body, and a bright upper-left specular highlight.
-   const g=ctx.createRadialGradient(x-r*.32,y-r*.42,r*.03,x,y,r*1.12);
-   g.addColorStop(0,`rgba(255,255,255,${alpha*.38})`);
-   g.addColorStop(.16,`rgba(255,247,243,${alpha*.22})`);
-   g.addColorStop(.52,`rgba(220,166,159,${alpha*.10})`);
-   g.addColorStop(.78,`rgba(30,0,8,${alpha*.23})`);
-   g.addColorStop(.94,`rgba(255,235,228,${alpha*.34})`);
-   g.addColorStop(1,'rgba(255,255,255,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*.88,0,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle=`rgba(255,239,232,${alpha*.52})`;ctx.lineWidth=Math.max(.6,r*.09);
-   ctx.beginPath();ctx.arc(x-r*.03,y-r*.02,r*.83,Math.PI*1.08,Math.PI*1.82);ctx.stroke();
-   ctx.fillStyle=`rgba(255,255,255,${alpha*.78})`;ctx.beginPath();
-   ctx.ellipse(x-r*.28,y-r*.34,Math.max(.7,r*.16),Math.max(1,r*.23),-.55,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle=`rgba(255,255,255,${alpha*.28})`;ctx.beginPath();
-   ctx.ellipse(x+r*.28,y+r*.3,Math.max(.5,r*.09),Math.max(.8,r*.16),.5,0,Math.PI*2);ctx.fill();
- };
- function draw(now){
-   const t=(now-start)/1000;ctx.clearRect(0,0,w,h);
-   const fade=Math.min(1,t/.35)*Math.max(0,1-Math.max(0,t-4.9)/1.35);
-   // A restrained, short-lived atomized cloud — not a field of white specks.
-   if(t<1.45){const cloud=ctx.createRadialGradient(ox,oy,0,ox,oy,Math.max(w,h)*.55);cloud.addColorStop(0,`rgba(255,220,214,${.11*(1-t/1.45)})`);cloud.addColorStop(1,'rgba(255,220,214,0)');ctx.fillStyle=cloud;ctx.fillRect(0,0,w,h)}
-   for(const p of mist){ctx.fillStyle=`rgba(255,231,225,${p.a*fade})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}
-   for(const p of drops){
-     const age=t-p.delay;if(age<0)continue;
-     if(age<.9){p.x+=p.vx;p.y+=p.vy;p.vx*=.975;p.vy=p.vy*.975+.055}
-     else {p.x+=(p.settleX-p.x)*.018;p.y+=(p.settleY-p.y)*.018}
-     const appear=Math.min(1,age/.22),settled=Math.max(0,1-Math.max(0,t-4.8)/1.45);
-     if(p.x>-20&&p.x<w+20&&p.y>-20&&p.y<h+20)bead(p.x,p.y,p.r,appear*settled*.9);
-   }
-   // Thin, uneven rivulets catch the light and slowly run down the glass.
-   for(const p of trails){
-     const a=fade*p.alpha*(.7+.3*Math.sin(t*2+p.x));
-     if(a<=.002)continue;
-     const y=((p.y+t*p.speed*32)%(h+p.len))-p.len;
-     const g=ctx.createLinearGradient(p.x,y,p.x+p.width,y+p.len);
-     g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.35,`rgba(255,239,232,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');
-     ctx.strokeStyle=g;ctx.lineWidth=p.width;ctx.beginPath();ctx.moveTo(p.x,y);ctx.bezierCurveTo(p.x-1,y+p.len*.35,p.x+2,y+p.len*.7,p.x+p.width,y+p.len);ctx.stroke();
-   }
-   if(t<6.2)frame=requestAnimationFrame(draw);else{ctx.clearRect(0,0,w,h);window.removeEventListener('resize',resize)}
- }
- cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
+let sprayFrame=0,sprayCleanup=null,introTimers=[];
+function clearIntroRun(){
+ introTimers.forEach(clearTimeout);
+ introTimers=[];
+ cancelAnimationFrame(sprayFrame);
+ if(sprayCleanup){sprayCleanup();sprayCleanup=null;}
 }
-function intro(){const el=$('#intro');if(sessionStorage.getItem('mm_intro_seen')){el.classList.add('gone');return}document.body.classList.add('intro-active');setTimeout(()=>{el.classList.add('spraying');runLensSpray()},450);setTimeout(()=>finishIntro(),6500)}
-function finishIntro(){const el=$('#intro');if(el.classList.contains('gone'))return;el.classList.add('leaving');document.body.classList.remove('intro-active');sessionStorage.setItem('mm_intro_seen','1');setTimeout(()=>el.classList.add('gone'),1800)}
+function runLensSpray(originX,originY){
+ const canvas=$('#spray-lens'),ctx=canvas?.getContext('2d');
+ if(!canvas||!ctx)return;
+ let w=0,h=0,dpr=1,start=performance.now();
+ const drops=[],plumes=[],streaks=[],drips=[];
+ const resize=()=>{
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  w=innerWidth;h=innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ };
+ resize();
+ window.addEventListener('resize',resize,{passive:true});
+ sprayCleanup=()=>{ctx.clearRect(0,0,w,h);window.removeEventListener('resize',resize);};
+
+ const ox=originX??w*.5,oy=originY??h*.36;
+ const diag=Math.hypot(w,h);
+
+ // 1. Pressurized spray rays shooting straight from the nozzle toward the screen
+ for(let i=0;i<60;i++){
+  const angle=Math.random()*Math.PI*2;
+  const speed=diag*(.42+Math.random()*.78);
+  streaks.push({angle,speed,len:32+Math.random()*105,alpha:.16+Math.random()*.28,width:.7+Math.random()*1.6,delay:Math.random()*.18});
+ }
+
+ // 2. Volumetric aerosol mist clouds billowing across the viewport
+ for(let i=0;i<46;i++){
+  const angle=Math.random()*Math.PI*2;
+  const dist=(.05+Math.pow(Math.random(),.75)*.58)*Math.max(w,h);
+  plumes.push({
+   tx:ox+Math.cos(angle)*dist,
+   ty:oy+Math.sin(angle)*dist*(h/Math.max(w,1)*.9+.25),
+   maxR:80+Math.random()*220,
+   alpha:.08+Math.random()*.12,
+   warmth:Math.random(),
+   delay:Math.random()*.3
+  });
+ }
+
+ // 3. Perfume droplets hitting and clinging to the lens
+ for(let i=0;i<300;i++){
+  const angle=Math.random()*Math.PI*2;
+  const spread=Math.pow(Math.random(),.68);
+  const tx=Math.min(w-6,Math.max(6,ox+Math.cos(angle)*spread*(w*.62)));
+  const ty=Math.min(h-6,Math.max(6,oy+Math.sin(angle)*spread*(h*.66)+h*.04));
+  const tier=Math.random();
+  const r=tier<.56?(.9+Math.random()*1.5):tier<.90?(2.5+Math.random()*3.5):(6.2+Math.random()*5.6);
+  const flight=.12+Math.random()*.32;
+  drops.push({
+   tx,ty,r,flight,
+   delay:.05+Math.random()*.38,
+   squashX:.94+Math.random()*.22,
+   squashY:.84+Math.random()*.18,
+   alpha:tier<.56?(.52+.35*Math.random()):(.8+.2*Math.random())
+  });
+ }
+
+ // 4. Gravity-pulled rivulets sliding down the misted glass
+ for(let i=0;i<16;i++){
+  const startX=w*(.14+Math.random()*.72);
+  const startY=h*(.15+Math.random()*.42);
+  drips.push({
+   x:startX,y:startY,
+   r:3.2+Math.random()*3.3,
+   speed:20+Math.random()*34,
+   startT:1.35+Math.random()*1.1,
+   wobble:Math.random()*Math.PI*2,
+   alpha:.58+Math.random()*.3
+  });
+ }
+
+ const drawBead=(x,y,r,sx,sy,alpha)=>{
+  if(r<.45||alpha<=.01)return;
+  const rx=r*sx,ry=r*sy;
+  const g=ctx.createRadialGradient(x-rx*.28,y-ry*.34,r*.04,x,y,r*1.12);
+  g.addColorStop(0,`rgba(255,252,248,${alpha*.54})`);
+  g.addColorStop(.22,`rgba(255,232,222,${alpha*.26})`);
+  g.addColorStop(.58,`rgba(195,110,115,${alpha*.12})`);
+  g.addColorStop(.82,`rgba(26,0,6,${alpha*.38})`);
+  g.addColorStop(.95,`rgba(255,228,205,${alpha*.46})`);
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle=`rgba(255,244,234,${alpha*.64})`;
+  ctx.lineWidth=Math.max(.55,r*.09);
+  ctx.beginPath();
+  ctx.ellipse(x-rx*.03,y-ry*.03,rx*.84,ry*.84,0,Math.PI*1.06,Math.PI*1.86);
+  ctx.stroke();
+
+  ctx.fillStyle=`rgba(255,255,255,${alpha*.9})`;
+  ctx.beginPath();
+  ctx.ellipse(x-rx*.3,y-ry*.34,Math.max(.55,rx*.18),Math.max(.75,ry*.24),-.5,0,Math.PI*2);
+  ctx.fill();
+
+  if(r>2.2){
+   ctx.fillStyle=`rgba(255,218,175,${alpha*.36})`;
+   ctx.beginPath();
+   ctx.ellipse(x+rx*.24,y+ry*.32,Math.max(.45,rx*.14),Math.max(.55,ry*.16),.4,0,Math.PI*2);
+   ctx.fill();
+  }
+ };
+
+ function draw(now){
+  const t=(now-start)/1000;
+  ctx.clearRect(0,0,w,h);
+
+  // Hold droplets on the blurred screen until t = 3.70s, then fade them completely out by t = 5.45s
+  const evapRaw=Math.max(0,Math.min(1,1-(t-3.70)/1.75));
+  const evap=evapRaw*evapRaw*(3-2*evapRaw);
+  if(evap<=0){
+   if(sprayCleanup){sprayCleanup();sprayCleanup=null;}
+   return;
+  }
+
+  // Soft golden-rose nozzle flash & mist bloom
+  if(t<1.05){
+   const burst=(1-t/1.05);
+   const bloom=ctx.createRadialGradient(ox,oy,0,ox,oy,Math.max(w,h)*.5*(.22+t*1.05));
+   bloom.addColorStop(0,`rgba(255,242,226,${.38*burst})`);
+   bloom.addColorStop(.35,`rgba(240,165,155,${.2*burst})`);
+   bloom.addColorStop(1,'rgba(240,165,155,0)');
+   ctx.fillStyle=bloom;
+   ctx.fillRect(0,0,w,h);
+  }
+
+  // High-speed directional spray streaks
+  if(t<.72){
+   for(const s of streaks){
+    const age=t-s.delay;
+    if(age<0||age>.46)continue;
+    const p=age/.46;
+    const d1=s.speed*age;
+    const d0=Math.max(0,d1-s.len*(1-p*.4));
+    const x0=ox+Math.cos(s.angle)*d0,y0=oy+Math.sin(s.angle)*d0;
+    const x1=ox+Math.cos(s.angle)*d1,y1=oy+Math.sin(s.angle)*d1;
+    const g=ctx.createLinearGradient(x0,y0,x1,y1);
+    g.addColorStop(0,'rgba(255,245,238,0)');
+    g.addColorStop(1,`rgba(255,240,230,${s.alpha*(1-p)})`);
+    ctx.strokeStyle=g;ctx.lineWidth=s.width;
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+   }
+  }
+
+  // Volumetric mist puffs hanging in front of the lens
+  for(const p of plumes){
+   const age=t-p.delay;
+   if(age<0)continue;
+   const expand=Math.min(1,age/.75);
+   const ease=1-Math.pow(1-expand,3);
+   const cx=ox+(p.tx-ox)*ease;
+   const cy=oy+(p.ty-oy)*ease;
+   const cr=14+p.maxR*ease;
+   const mistFade=Math.max(0,1-Math.max(0,age-1.4)/2.8)*evap;
+   const a=p.alpha*mistFade;
+   if(a<=.002)continue;
+   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,cr);
+   const tint=p.warmth>.5?'255,234,220':'245,195,188';
+   g.addColorStop(0,`rgba(${tint},${a})`);
+   g.addColorStop(.5,`rgba(${tint},${a*.42})`);
+   g.addColorStop(1,`rgba(${tint},0)`);
+   ctx.fillStyle=g;
+   ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);ctx.fill();
+  }
+
+  // Liquid droplets flying onto the glass and clinging with subtle surface tension
+  const evapScale=.74+.26*evap;
+  for(const d of drops){
+   const age=t-d.delay;
+   if(age<0)continue;
+   const prog=Math.min(1,age/d.flight);
+   const ease=1-Math.pow(1-prog,2.6);
+   const x=ox+(d.tx-ox)*ease;
+   const y=oy+(d.ty-oy)*ease;
+   const postImpact=Math.max(0,age-d.flight);
+   const impactPop=postImpact<.18?(1+.24*Math.sin((postImpact/.18)*Math.PI)):1;
+   const r=d.r*(.35+.65*ease)*impactPop*evapScale;
+   const a=d.alpha*Math.min(1,age/.1)*evap;
+   drawBead(x,y,r,d.squashX,d.squashY,a);
+  }
+
+  // Gravity rivulets running down the wet glass
+  for(const dr of drips){
+   const age=t-dr.startT;
+   if(age<0)continue;
+   const dist=dr.speed*age+7*age*age;
+   const cy=dr.y+dist;
+   if(cy-60>h)continue;
+   const cx=dr.x+Math.sin(age*2.1+dr.wobble)*3.5;
+   const tailLen=Math.min(82,dist*.85);
+   const a=dr.alpha*Math.min(1,age/.3)*evap;
+   if(tailLen>3){
+    const tg=ctx.createLinearGradient(cx,cy-tailLen,cx,cy);
+    tg.addColorStop(0,'rgba(255,240,232,0)');
+    tg.addColorStop(.65,`rgba(255,232,222,${a*.22})`);
+    tg.addColorStop(1,`rgba(255,244,236,${a*.45})`);
+    ctx.strokeStyle=tg;ctx.lineWidth=dr.r*.52;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(dr.x,Math.max(dr.y,cy-tailLen));ctx.quadraticCurveTo(cx-2,cy-tailLen*.45,cx,cy);ctx.stroke();
+   }
+   drawBead(cx,cy,dr.r*evapScale,.9,1.15,a);
+  }
+
+  if(t<5.55){
+   sprayFrame=requestAnimationFrame(draw);
+  }else{
+   if(sprayCleanup){sprayCleanup();sprayCleanup=null;}
+  }
+ }
+ cancelAnimationFrame(sprayFrame);
+ sprayFrame=requestAnimationFrame(draw);
+}
+
+function startIntroSequence(){
+ const el=$('#intro'),bottle=$('#intro-bottle'),nozzle=$('#intro-nozzle');
+ if(!el)return;
+ clearIntroRun();
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced){
+  el.classList.add('gone');
+  document.body.classList.remove('intro-active','intro-revealing');
+  return;
+ }
+ el.classList.remove('gone','poised','spraying','blurred','fading','revealing');
+ bottle?.classList.remove('pressing','flash');
+ document.body.classList.remove('intro-revealing');
+ document.body.classList.add('intro-active');
+
+ // 1. Bottle glides forward slightly and holds poised
+ introTimers.push(setTimeout(()=>el.classList.add('poised'),750));
+ // 2. Actuator presses & perfume sprays directly at the screen
+ introTimers.push(setTimeout(()=>{
+  bottle?.classList.add('pressing','flash');
+  el.classList.add('spraying');
+  const rect=nozzle?.getBoundingClientRect();
+  const ox=rect&&rect.width?(rect.left+rect.width/2):innerWidth*.5;
+  const oy=rect&&rect.height?(rect.top+rect.height/2):innerHeight*.36;
+  runLensSpray(ox,oy);
+ },1250));
+ introTimers.push(setTimeout(()=>bottle?.classList.remove('pressing'),1480));
+ // 3. Screen blurs behind the mist and droplets while site stays hidden
+ introTimers.push(setTimeout(()=>el.classList.add('blurred'),1550));
+ // 4. Bottle silhouette fades away completely while droplets glisten and evaporate (by ~6.70s)
+ introTimers.push(setTimeout(()=>el.classList.add('fading'),4650));
+ // 5. Only AFTER drops have completely faded (6.75s), reveal the landing page
+ introTimers.push(setTimeout(()=>{
+  el.classList.add('revealing');
+  document.body.classList.add('intro-revealing');
+ },6750));
+ // 6. Finish cleanly once reveal transition settles
+ introTimers.push(setTimeout(()=>finishIntro(false),8250));
+}
+
+function intro(){
+ const el=$('#intro');
+ if(!el)return;
+ const hash=location.hash.replace('#','');
+ if(hash&&hash!=='home'){
+  el.classList.add('gone');
+  return;
+ }
+ startIntroSequence();
+}
+
+function finishIntro(immediate=false){
+ const el=$('#intro');
+ if(!el)return;
+ clearIntroRun();
+ if(immediate){
+  document.body.classList.remove('intro-active','intro-revealing');
+  el.classList.remove('poised','spraying','blurred','fading','revealing');
+  el.classList.add('gone');
+  return;
+ }
+ el.classList.add('gone');
+ introTimers.push(setTimeout(()=>{
+  document.body.classList.remove('intro-active','intro-revealing');
+  el.classList.remove('poised','spraying','blurred','fading','revealing');
+ },700));
+}
+
+function replayIntro(){
+ if(!$('#page-home').classList.contains('active'))go('home');
+ window.scrollTo({top:0,behavior:'instant'});
+ startIntroSequence();
+}
 // Global interactions
 document.addEventListener('click',e=>{const goBtn=e.target.closest('[data-go],[data-page]');if(goBtn){e.preventDefault();go(goBtn.dataset.go||goBtn.dataset.page);return}const prod=e.target.closest('[data-product]');if(prod){openProduct(prod.dataset.product);return}const addBtn=e.target.closest('[data-add]');if(addBtn){add(addBtn.dataset.add);return}const wish=e.target.closest('[data-wish]');if(wish){toggleWish(wish.dataset.wish);return}const qty=e.target.closest('[data-qty]');if(qty){const row=cart.find(x=>x.id===qty.dataset.qty);row.qty+=Number(qty.dataset.delta);if(row.qty<=0)cart=cart.filter(x=>x!==row);persist();return}const rem=e.target.closest('[data-remove]');if(rem){cart=cart.filter(x=>x.id!==rem.dataset.remove);persist();return}if(e.target.closest('[data-close-modal]'))$('#quick-modal').classList.remove('open')});
-$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{$('#search-panel').classList.toggle('open');$('#search-input').focus()};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.toLowerCase();const matches=products.filter(p=>(p.name+p.notes+p.desc).toLowerCase().includes(q));$('#search-results').innerHTML=q?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>Try “amber”, “rose” or “musk”.</small>'};$('#checkout-form').onsubmit=orderSubmit;$('#contact-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received in this demo.'};$('#newsletter-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.'};$('#skip-intro').onclick=finishIntro;renderProducts();updateBag();intro();reveal();
+$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{$('#search-panel').classList.toggle('open');$('#search-input').focus()};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.toLowerCase();const matches=products.filter(p=>(p.name+p.notes+p.desc).toLowerCase().includes(q));$('#search-results').innerHTML=q?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>Try “amber”, “rose” or “musk”.</small>'};$('#checkout-form').onsubmit=orderSubmit;$('#contact-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received in this demo.'};$('#newsletter-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.'};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;renderProducts();updateBag();intro();reveal();
