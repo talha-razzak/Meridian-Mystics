@@ -32,7 +32,7 @@
   <button id="skip-intro" class="skip-intro">SKIP INTRO ↗</button>
 </div>
 <div class="site-shell" id="site-shell">
-<header class="topbar"><a class="brand" href="#home" data-page="home">MERIDIAN <i>MYSTICS</i><small>SCENT, MADE UNFORGETTABLE</small></a><button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button><nav id="main-nav"><a href="#home" data-page="home" class="active">HOME</a><a href="#collection" data-page="collection">COLLECTION</a><a href="#story" data-page="story">OUR STORY</a><a href="#contact" data-page="contact">CONTACT</a></nav><div class="header-actions"><button class="icon-btn" id="search-toggle" aria-label="Search">⌕</button><button class="icon-btn bag-btn" id="bag-open" aria-label="Shopping bag">BAG <span id="bag-count">0</span></button></div></header>
+<header class="topbar"><a class="brand" href="#home" data-page="home">MERIDIAN <i>MYSTICS</i><small>SCENT, MADE UNFORGETTABLE</small></a><button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button><nav id="main-nav"><a href="#home" data-page="home" class="active">HOME</a><a href="#collection" data-page="collection">COLLECTION</a><a href="#story" data-page="story">OUR STORY</a><a href="#contact" data-page="contact">CONTACT</a></nav><div class="header-actions"><button class="icon-btn" id="search-toggle" aria-label="Search">⌕</button><button class="icon-btn account-btn" id="account-btn" data-go="login" aria-label="Account">SIGN IN</button><button class="icon-btn bag-btn" id="bag-open" aria-label="Shopping bag">BAG <span id="bag-count">0</span></button></div></header>
 <div class="search-panel" id="search-panel"><input id="search-input" type="search" placeholder="Search fragrances, notes, moods…"><button id="search-close" aria-label="Close search">×</button><div id="search-results"></div></div>
 <main>
 <section class="page active" id="page-home" data-view="home"><div class="hero"><div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div><div class="hero-copy reveal"><p class="eyebrow">THE ART OF A LASTING IMPRESSION</p><h1>Leave a little<br><em>mystery</em> behind.</h1><p class="hero-desc">Distinctive fragrances, composed like a story. Made for the moments that stay long after you leave.</p><div class="hero-ctas"><button class="primary-btn" data-go="collection">EXPLORE THE COLLECTION <span>↗</span></button><button class="text-btn" data-go="story">Discover our world <span>→</span></button></div><div class="hero-meta"><span>01 — 03</span><span>EAU DE PARFUM · INDIA</span><button class="replay-intro-btn" id="replay-intro" type="button">REPLAY SPRAY ✦</button></div></div><div class="hero-art reveal"><div class="halo"></div><div class="hero-flower">✺</div><div class="hero-bottle"><div class="bottle-top"></div><div class="bottle-neck"></div><div class="bottle-body"><div class="bottle-shine"></div><div class="bottle-mark"><small>MERIDIAN MYSTICS</small><b>NOIR<br>ÉDITION</b><span>EAU DE PARFUM</span></div></div></div><div class="hero-reflection"></div><div class="vertical-note">THE NIGHT TREASURE · 50 ML</div><span class="floating-star star-one">✦</span><span class="floating-star star-two">✧</span></div><div class="hero-bottom"><span>SCROLL TO DISCOVER</span><span class="scroll-line"></span><span>COMPLIMENTARY SHIPPING ABOVE ₹1,499</span></div></div>
@@ -44,10 +44,158 @@
 <section class="page" id="page-product" data-view="product"><div class="product-detail-layout" id="product-detail"></div></section>
 <section class="page" id="page-story" data-view="story"><div class="story-hero"><p class="eyebrow">BEHIND THE BOTTLE</p><h1>Made of <em>moments.</em></h1><p>We believe a fragrance should feel like finding a piece of yourself you didn't know was missing.</p></div><div class="story-columns"><div class="story-art"><div class="story-orb">✺</div><span>MM · EST. WITH INTENTION</span></div><div class="story-copy"><p class="eyebrow">OUR POINT OF VIEW</p><h2>Not louder.<br><em>More unforgettable.</em></h2><p>Meridian Mystics is a celebration of individuality. We compose fragrances around contrast: warmth and freshness, softness and strength, familiarity and discovery.</p><p>Every blend is designed to become part of your own ritual — the final detail before a first impression, and the quiet trace that remains after.</p><div class="story-values"><div><b>01</b><span>THOUGHTFUL BLENDS</span></div><div><b>02</b><span>EXPRESSIVE NOTES</span></div><div><b>03</b><span>EVERYDAY RITUALS</span></div></div></div></div><div class="notes-section"><p class="eyebrow">THE LANGUAGE OF SCENT</p><h2>Three layers. <em>One story.</em></h2><div class="notes-grid"><article><span>TOP NOTES</span><h3>The first hello.</h3><p>Bright, sparkling notes that introduce the fragrance.</p></article><article><span>HEART NOTES</span><h3>The unfolding.</h3><p>The character of the scent, revealed as it settles.</p></article><article><span>BASE NOTES</span><h3>The lasting memory.</h3><p>Warm, deep notes that linger beautifully on skin.</p></article></div></div></section>
 <section class="page" id="page-contact" data-view="contact"><div class="page-banner"><p class="eyebrow">WE'D LOVE TO HEAR FROM YOU</p><h1>Let's <em>connect.</em></h1><p>Questions about a fragrance, an order, or simply curious? Send us a note.</p></div><div class="contact-layout"><div><p class="eyebrow">THE PERSONAL TOUCH</p><h2>Good conversations<br><em>leave a trace.</em></h2><p class="muted">Our team is here to help you find your signature.</p><p class="contact-detail">CUSTOMER CARE<br><b>hello@meridianmystics.com</b></p><p class="contact-detail">RESPONSE TIME<br><b>Within 1–2 business days</b></p></div><form id="contact-form" class="form-card"><label>Your name<input required name="name" placeholder="Your name"></label><label>Email address<input required type="email" name="email" placeholder="you@example.com"></label><label>What’s on your mind?<textarea required name="message" rows="4" placeholder="Write your message…"></textarea></label><button class="primary-btn" type="submit">SEND MESSAGE ↗</button><p class="form-note" id="contact-feedback"></p></form></div></section>
-<section class="page" id="page-checkout" data-view="checkout"><div class="checkout-head"><p class="eyebrow">ALMOST YOURS</p><h1>Secure <em>checkout.</em></h1><div class="steps"><span class="done">01 BAG</span><i></i><span class="current">02 DETAILS</span><i></i><span>03 CONFIRMATION</span></div></div><div class="checkout-layout"><form id="checkout-form" class="checkout-form"><section class="form-section"><h2>01 <span>Contact details</span></h2><div class="field-grid"><label>Full name<input required name="name" autocomplete="name" placeholder="Full name"></label><label>Email address<input required name="email" type="email" autocomplete="email" placeholder="Email address"></label><label>Phone number<input required name="phone" type="tel" pattern="[0-9+ ()-]{10,15}" autocomplete="tel" placeholder="10-digit mobile number"></label></div></section><section class="form-section"><h2>02 <span>Delivery address</span></h2><div class="field-grid"><label class="full">Address<input required name="address" autocomplete="street-address" placeholder="House / flat, street, area"></label><label>City<input required name="city" autocomplete="address-level2" placeholder="City"></label><label>State<input required name="state" autocomplete="address-level1" placeholder="State"></label><label>PIN code<input required name="pincode" pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="postal-code" placeholder="6-digit PIN"></label></div></section><section class="form-section"><h2>03 <span>Payment method</span></h2><div class="payment-options"><label class="payment-option"><input type="radio" name="payment" value="UPI" checked><span><b>UPI</b><small>Pay using your UPI app</small></span><i>◉</i></label><label class="payment-option"><input type="radio" name="payment" value="Card"><span><b>Credit / Debit card</b><small>Secure card payment (demo)</small></span><i>▣</i></label><label class="payment-option"><input type="radio" name="payment" value="COD"><span><b>Cash on delivery</b><small>Pay when your order arrives</small></span><i>₹</i></label></div><p class="secure-note">Your details are used only to process this demo order. No real payment is collected.</p></section><button class="primary-btn place-order" type="submit">PLACE MY ORDER <span>↗</span></button></form><aside class="order-summary"><h2>Your order</h2><div id="checkout-items"></div><div class="summary-line"><span>Subtotal</span><b id="checkout-subtotal">₹0</b></div><div class="summary-line"><span>Shipping</span><b id="checkout-shipping">₹0</b></div><div class="summary-line total"><span>Total</span><b id="checkout-total">₹0</b></div><p>Complimentary shipping on orders above ₹1,499.</p></aside></div></section>
-<section class="page" id="page-success" data-view="success"><div class="success-card"><div class="success-icon">✓</div><p class="eyebrow">A NEW MEMORY BEGINS</p><h1>Thank you for<br><em>choosing your scent.</em></h1><p>Your order has been placed in this demo store.</p><div class="order-number" id="order-number"></div><div id="success-details" class="success-details"></div><button class="primary-btn" data-go="home">BACK TO THE WORLD OF MERIDIAN ↗</button></div></section>
+<section class="page" id="page-login" data-view="login">
+  <div class="page-banner">
+    <p class="eyebrow">THE MERIDIAN SOCIETY</p>
+    <h1 id="login-title">Enter your <em>world.</em></h1>
+    <p id="login-subtitle">Sign in for faster checkout, saved favourites and order keepsakes.</p>
+  </div>
+  <div class="login-layout" id="login-guest-view">
+    <div class="login-card">
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" type="button" data-auth-tab="signin">SIGN IN</button>
+        <button class="auth-tab" type="button" data-auth-tab="register">CREATE ACCOUNT</button>
+      </div>
+      <form id="signin-form" class="auth-form active">
+        <label>Email address<input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password
+          <div class="pw-field">
+            <input required type="password" name="password" minlength="6" autocomplete="current-password" placeholder="Enter your password">
+            <button type="button" class="pw-toggle" data-toggle-pw>SHOW</button>
+          </div>
+        </label>
+        <div class="auth-row">
+          <label class="remember-check"><input type="checkbox" name="remember" checked><span>Keep me signed in</span></label>
+          <button type="button" class="forgot-btn" id="forgot-pw-btn">Forgot password?</button>
+        </div>
+        <button class="primary-btn auth-submit" type="submit">SIGN IN TO MERIDIAN <span>↗</span></button>
+        <p class="form-note" id="signin-feedback"></p>
+      </form>
+      <form id="register-form" class="auth-form">
+        <label>Full name<input required name="name" autocomplete="name" placeholder="Your full name"></label>
+        <label>Email address<input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password
+          <div class="pw-field">
+            <input required type="password" name="password" minlength="6" autocomplete="new-password" placeholder="Minimum 6 characters">
+            <button type="button" class="pw-toggle" data-toggle-pw>SHOW</button>
+          </div>
+        </label>
+        <label>Signature scent mood
+          <select name="mood">
+            <option value="Warm & Amber">Warm & Amber</option>
+            <option value="Floral">Floral</option>
+            <option value="Fresh">Fresh</option>
+          </select>
+        </label>
+        <button class="primary-btn auth-submit" type="submit">CREATE MY ACCOUNT <span>↗</span></button>
+        <p class="form-note" id="register-feedback"></p>
+      </form>
+    </div>
+    <aside class="login-perks">
+      <p class="eyebrow">MEMBER PRIVILEGES</p>
+      <h2>Designed to <em>remember you.</em></h2>
+      <div class="perk-list">
+        <div><b>01</b><div><h3>Effortless checkout</h3><p>Your name and email pre-fill automatically when placing an order.</p></div></div>
+        <div><b>02</b><div><h3>Keepsake archive</h3><p>Revisit every fragrance order and watch your parcel dispatch anytime.</p></div></div>
+        <div><b>03</b><div><h3>Curated wishlist</h3><p>Save your favourite notes and return to them across visits.</p></div></div>
+      </div>
+      <p class="secure-note">Demo authentication stores your profile locally in this browser only.</p>
+    </aside>
+  </div>
+  <div class="account-dashboard" id="login-member-view" hidden>
+    <div class="account-summary">
+      <div>
+        <p class="eyebrow">SIGNED IN MEMBER</p>
+        <h2 id="member-greeting">Welcome back.</h2>
+        <p class="muted" id="member-meta"></p>
+      </div>
+      <div class="account-actions">
+        <button class="outline-btn" data-go="collection">EXPLORE SCENTS ↗</button>
+        <button class="outline-btn signout-btn" id="signout-btn" type="button">SIGN OUT</button>
+      </div>
+    </div>
+    <div class="member-grid">
+      <section class="member-panel">
+        <p class="eyebrow">YOUR KEEPSAKE ORDERS</p>
+        <h3>Order history</h3>
+        <div id="member-orders" class="member-orders"></div>
+      </section>
+      <section class="member-panel">
+        <p class="eyebrow">SAVED SCENTS</p>
+        <h3>Wishlist (<span id="member-wish-count">0</span>)</h3>
+        <div id="member-wishlist" class="member-wishlist"></div>
+      </section>
+    </div>
+  </div>
+</section>
+<section class="page" id="page-checkout" data-view="checkout"><div class="checkout-head"><p class="eyebrow">ALMOST YOURS</p><h1>Secure <em>checkout.</em></h1><div class="steps"><span class="done">01 BAG</span><i></i><span class="current">02 DETAILS</span><i></i><span>03 CONFIRMATION</span></div><div class="checkout-auth-bar" id="checkout-auth-bar"></div></div><div class="checkout-layout"><form id="checkout-form" class="checkout-form"><section class="form-section"><h2>01 <span>Contact details</span></h2><div class="field-grid"><label>Full name<input required name="name" autocomplete="name" placeholder="Full name"></label><label>Email address<input required name="email" type="email" autocomplete="email" placeholder="Email address"></label><label>Phone number<input required name="phone" type="tel" pattern="[0-9+ ()-]{10,15}" autocomplete="tel" placeholder="10-digit mobile number"></label></div></section><section class="form-section"><h2>02 <span>Delivery address</span></h2><div class="field-grid"><label class="full">Address<input required name="address" autocomplete="street-address" placeholder="House / flat, street, area"></label><label>City<input required name="city" autocomplete="address-level2" placeholder="City"></label><label>State<input required name="state" autocomplete="address-level1" placeholder="State"></label><label>PIN code<input required name="pincode" pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="postal-code" placeholder="6-digit PIN"></label></div></section><section class="form-section"><h2>03 <span>Payment method</span></h2><div class="payment-options"><label class="payment-option"><input type="radio" name="payment" value="UPI" checked><span><b>UPI</b><small>Pay using your UPI app</small></span><i>◉</i></label><label class="payment-option"><input type="radio" name="payment" value="Card"><span><b>Credit / Debit card</b><small>Secure card payment (demo)</small></span><i>▣</i></label><label class="payment-option"><input type="radio" name="payment" value="COD"><span><b>Cash on delivery</b><small>Pay when your order arrives</small></span><i>₹</i></label></div><p class="secure-note">Your details are used only to process this demo order. No real payment is collected.</p></section><button class="primary-btn place-order" type="submit">PLACE MY ORDER <span>↗</span></button></form><aside class="order-summary"><h2>Your order</h2><div id="checkout-items"></div><div class="summary-line"><span>Subtotal</span><b id="checkout-subtotal">₹0</b></div><div class="summary-line"><span>Shipping</span><b id="checkout-shipping">₹0</b></div><div class="summary-line total"><span>Total</span><b id="checkout-total">₹0</b></div><p>Complimentary shipping on orders above ₹1,499.</p></aside></div></section>
+<section class="page" id="page-success" data-view="success">
+  <div class="success-card">
+    <div class="fulfill-stage" id="fulfill-stage">
+      <div class="fulfill-status">
+        <span class="fulfill-dot"></span>
+        <span id="fulfill-status-text">01 · PREPARING YOUR FRAGRANCE</span>
+      </div>
+      <div class="fulfill-scene">
+        <div class="fulfill-glow"></div>
+        <div class="pack-assembly" id="pack-assembly">
+          <div class="gift-box">
+            <div class="box-lid">
+              <div class="lid-crest">MM</div>
+            </div>
+            <div class="box-ribbon-h"></div>
+            <div class="box-ribbon-v"></div>
+            <div class="box-seal">MM</div>
+            <div class="box-interior">
+              <div class="box-cushion"></div>
+            </div>
+            <div class="pack-item" id="pack-item"></div>
+            <div class="box-front">
+              <small>MERIDIAN MYSTICS</small>
+              <span>PARCEL EDITION</span>
+            </div>
+          </div>
+          <div class="pack-sparkles" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
+        </div>
+        <div class="dispatch-lane" id="dispatch-lane">
+          <div class="dispatch-route">
+            <span class="route-origin">ATELIER</span>
+            <div class="route-track"><div class="route-fill"></div></div>
+            <span class="route-dest" id="dispatch-dest">YOUR DOOR</span>
+          </div>
+          <div class="dispatch-courier" id="dispatch-courier">
+            <div class="courier-trails"><i></i><i></i><i></i></div>
+            <div class="courier-parcel">
+              <div class="parcel-tape"></div>
+              <div class="parcel-seal">MM</div>
+              <small>PRIORITY SCENT</small>
+            </div>
+            <span class="courier-spark">✦</span>
+          </div>
+        </div>
+      </div>
+      <div class="fulfill-steps" id="fulfill-steps">
+        <span data-step="1" class="active">01 ORDERED</span><i></i>
+        <span data-step="2">02 IN BOX</span><i></i>
+        <span data-step="3">03 SEALED</span><i></i>
+        <span data-step="4">04 DISPATCHED</span>
+      </div>
+    </div>
+    <div class="success-summary" id="success-summary">
+      <p class="eyebrow">A NEW MEMORY BEGINS</p>
+      <h1>Your scent is <em>on its way.</em></h1>
+      <p>Your order has been packed and dispatched in this demo store.</p>
+      <div class="order-number" id="order-number"></div>
+      <div id="success-details" class="success-details"></div>
+      <div class="success-actions">
+        <button class="outline-btn" id="replay-fulfill" type="button">REPLAY PACK & DISPATCH ✦</button>
+        <button class="primary-btn" data-go="home">BACK TO THE WORLD OF MERIDIAN ↗</button>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
-<footer class="footer"><div class="footer-main"><div><a class="brand" href="#home" data-page="home">MERIDIAN <i>MYSTICS</i><small>SCENT, MADE UNFORGETTABLE</small></a><p>Fragrance for the beautifully<br>unforgettable.</p></div><div><span>EXPLORE</span><a href="#collection" data-page="collection">The collection</a><a href="#story" data-page="story">Our story</a><a href="#contact" data-page="contact">Contact</a></div><div><span>THE LITTLE DETAILS</span><p>Complimentary shipping<br>above ₹1,499</p><p>Crafted with intention.<br>Worn your way.</p></div><div class="newsletter"><span>LET GOOD THINGS LINGER</span><p>Notes from our world, occasionally.</p><form id="newsletter-form"><input type="email" required placeholder="Your email address"><button aria-label="Subscribe">↗</button></form><small id="newsletter-feedback"></small></div></div><div class="footer-bottom"><span>© 2026 MERIDIAN MYSTICS</span><span>MADE TO LEAVE A TRACE ✦</span><span>INDIA · INR ₹</span></div></footer>
+<footer class="footer"><div class="footer-main"><div><a class="brand" href="#home" data-page="home">MERIDIAN <i>MYSTICS</i><small>SCENT, MADE UNFORGETTABLE</small></a><p>Fragrance for the beautifully<br>unforgettable.</p></div><div><span>EXPLORE</span><a href="#collection" data-page="collection">The collection</a><a href="#story" data-page="story">Our story</a><a href="#login" data-page="login">Account</a><a href="#contact" data-page="contact">Contact</a></div><div><span>THE LITTLE DETAILS</span><p>Complimentary shipping<br>above ₹1,499</p><p>Crafted with intention.<br>Worn your way.</p></div><div class="newsletter"><span>LET GOOD THINGS LINGER</span><p>Notes from our world, occasionally.</p><form id="newsletter-form"><input type="email" required placeholder="Your email address"><button aria-label="Subscribe">↗</button></form><small id="newsletter-feedback"></small></div></div><div class="footer-bottom"><span>© 2026 MERIDIAN MYSTICS</span><span>MADE TO LEAVE A TRACE ✦</span><span>INDIA · INR ₹</span></div></footer>
 </div>
 <div class="drawer-backdrop" id="drawer-backdrop"></div><aside class="bag-drawer" id="bag-drawer" aria-label="Shopping bag"><div class="drawer-head"><div><p class="eyebrow">YOUR SELECTION</p><h2>The bag <span id="drawer-count">(0)</span></h2></div><button id="bag-close" aria-label="Close bag">×</button></div><div class="bag-items" id="bag-items"></div><div class="drawer-foot"><div class="summary-line"><span>Subtotal</span><b id="bag-subtotal">₹0</b></div><p id="shipping-message">Shipping calculated at checkout.</p><button class="primary-btn" id="checkout-btn">PROCEED TO CHECKOUT ↗</button><button class="continue-btn" id="continue-shopping">CONTINUE SHOPPING</button></div></aside>
 <div class="quick-modal" id="quick-modal"><div class="modal-backdrop" data-close-modal></div><div class="modal-card"><button class="modal-close" data-close-modal>×</button><div id="modal-content"></div></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
