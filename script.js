@@ -25,42 +25,62 @@ function renderCheckout(){if(!cart.length){toast('Your bag is empty');go('collec
 function orderSubmit(e){e.preventDefault();if(!cart.length){go('collection');return}const form=new FormData(e.target),sub=subtotal(),shipping=sub>=1499?0:99,order='MM'+Date.now().toString().slice(-8);const details={name:form.get('name'),email:form.get('email'),phone:form.get('phone'),address:form.get('address'),city:form.get('city'),state:form.get('state'),pincode:form.get('pincode'),payment:form.get('payment'),total:sub+shipping};localStorage.setItem('mm_last_order',JSON.stringify({order,details,items:cart}));$('#order-number').textContent=`ORDER REFERENCE · ${order}`;$('#success-details').innerHTML=`<p>${details.name}<br>${details.address}, ${details.city}, ${details.state} — ${details.pincode}</p><p>${details.payment} · ${money(details.total)}</p>`;cart=[];persist();e.target.reset();go('success')}
 function runLensSpray(){
  const canvas=$('#spray-lens'),ctx=canvas?.getContext('2d');if(!canvas||!ctx)return;
- let w=0,h=0,dpr=1,frame=0,start=performance.now(),drops=[],mist=[];
+ let w=0,h=0,dpr=1,frame=0,start=performance.now(),drops=[],trails=[],mist=[];
  const resize=()=>{dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};
  resize();window.addEventListener('resize',resize,{passive:true});
  const ox=w*.5,oy=h*.43;
- // Atomised plume travels from the bottle/nozzle, then tiny droplets settle across the camera lens.
- for(let i=0;i<1250;i++){
-   const a=Math.random()*Math.PI*2, speed=1.2+Math.random()*8.5, spread=.25+Math.random()*1.25;
-   drops.push({x:ox+(Math.random()-.5)*8,y:oy+(Math.random()-.5)*8,vx:Math.cos(a)*speed*spread,vy:Math.sin(a)*speed*spread-1.2,
-     r:.35+Math.pow(Math.random(),2)*3.2,life:1,decay:.0018+Math.random()*.004,settle:Math.random(),seed:Math.random()*9});
+ // A brief fine spray, followed by larger, transparent water beads on the lens.
+ for(let i=0;i<230;i++){
+   const a=Math.random()*Math.PI*2,speed=1+Math.random()*7;
+   drops.push({x:ox+(Math.random()-.5)*10,y:oy+(Math.random()-.5)*10,
+    vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-1.1,
+    r:1.8+Math.pow(Math.random(),1.7)*6.5,settleX:Math.random()*w,settleY:Math.random()*h,
+    seed:Math.random()*10,delay:Math.random()*.9});
  }
- for(let i=0;i<2600;i++)mist.push({x:Math.random()*w,y:Math.random()*h, r:.3+Math.random()*1.6, a:.04+Math.random()*.22, drift:(Math.random()-.5)*.28});
+ for(let i=0;i<26;i++)mist.push({x:Math.random()*w,y:Math.random()*h,r:.35+Math.random()*.65,a:.025+Math.random()*.045});
+ // A few gravity-pulled rivulets make the moisture read as liquid water, not particles.
+ for(let i=0;i<19;i++)trails.push({x:Math.random()*w,y:Math.random()*h*.8,len:18+Math.random()*85,alpha:.08+Math.random()*.12,width:.7+Math.random()*1.4,speed:.12+Math.random()*.3});
  const bead=(x,y,r,alpha)=>{
-   const g=ctx.createRadialGradient(x-r*.34,y-r*.42,r*.04,x,y,r*1.35);
-   g.addColorStop(0,`rgba(255,255,255,${alpha*.95})`);g.addColorStop(.18,`rgba(255,239,226,${alpha*.72})`);
-   g.addColorStop(.48,`rgba(255,194,174,${alpha*.22})`);g.addColorStop(.78,`rgba(35,0,8,${alpha*.16})`);g.addColorStop(1,'rgba(255,255,255,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.35,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle=`rgba(255,246,239,${alpha*.45})`;ctx.lineWidth=.55;ctx.beginPath();ctx.arc(x,y,r,Math.PI*1.05,Math.PI*1.82);ctx.stroke();
-   ctx.fillStyle=`rgba(255,255,255,${alpha*.55})`;ctx.beginPath();ctx.ellipse(x-r*.28,y-r*.35,Math.max(.35,r*.18),Math.max(.5,r*.28),-.6,0,Math.PI*2);ctx.fill();
+   if(r<.5)return;
+   // Dark refractive rim, transparent body, and a bright upper-left specular highlight.
+   const g=ctx.createRadialGradient(x-r*.32,y-r*.42,r*.03,x,y,r*1.12);
+   g.addColorStop(0,`rgba(255,255,255,${alpha*.38})`);
+   g.addColorStop(.16,`rgba(255,247,243,${alpha*.22})`);
+   g.addColorStop(.52,`rgba(220,166,159,${alpha*.10})`);
+   g.addColorStop(.78,`rgba(30,0,8,${alpha*.23})`);
+   g.addColorStop(.94,`rgba(255,235,228,${alpha*.34})`);
+   g.addColorStop(1,'rgba(255,255,255,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*.88,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle=`rgba(255,239,232,${alpha*.52})`;ctx.lineWidth=Math.max(.6,r*.09);
+   ctx.beginPath();ctx.arc(x-r*.03,y-r*.02,r*.83,Math.PI*1.08,Math.PI*1.82);ctx.stroke();
+   ctx.fillStyle=`rgba(255,255,255,${alpha*.78})`;ctx.beginPath();
+   ctx.ellipse(x-r*.28,y-r*.34,Math.max(.7,r*.16),Math.max(1,r*.23),-.55,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=`rgba(255,255,255,${alpha*.28})`;ctx.beginPath();
+   ctx.ellipse(x+r*.28,y+r*.3,Math.max(.5,r*.09),Math.max(.8,r*.16),.5,0,Math.PI*2);ctx.fill();
  };
  function draw(now){
    const t=(now-start)/1000;ctx.clearRect(0,0,w,h);
-   // A soft, continuous aerosol veil fills the entire frame.
-   const veil=Math.min(1,t/.9)*Math.max(0,1-Math.max(0,t-4.5)/2.2);
-   if(veil>.001){const fog=ctx.createRadialGradient(ox,oy,0,ox,oy,Math.max(w,h)*.8);fog.addColorStop(0,`rgba(255,224,214,${.13*veil})`);fog.addColorStop(.45,`rgba(255,205,195,${.075*veil})`);fog.addColorStop(1,`rgba(255,220,210,${.025*veil})`);ctx.fillStyle=fog;ctx.fillRect(0,0,w,h)}
-   const plume=Math.min(1,t/.32)*Math.max(0,1-t/2.7);
-   if(plume>.001){for(let i=0;i<mist.length;i++){const p=mist[i];ctx.fillStyle=`rgba(255,239,232,${p.a*plume})`;ctx.beginPath();ctx.arc(p.x+Math.sin(t+p.y)*p.drift*12,p.y,p.r*(.7+plume*.7),0,Math.PI*2);ctx.fill()}}
+   const fade=Math.min(1,t/.35)*Math.max(0,1-Math.max(0,t-4.9)/1.35);
+   // A restrained, short-lived atomized cloud — not a field of white specks.
+   if(t<1.45){const cloud=ctx.createRadialGradient(ox,oy,0,ox,oy,Math.max(w,h)*.55);cloud.addColorStop(0,`rgba(255,220,214,${.11*(1-t/1.45)})`);cloud.addColorStop(1,'rgba(255,220,214,0)');ctx.fillStyle=cloud;ctx.fillRect(0,0,w,h)}
+   for(const p of mist){ctx.fillStyle=`rgba(255,231,225,${p.a*fade})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}
    for(const p of drops){
-     const age=t*60;p.x+=p.vx;p.y+=p.vy;p.vx*=.986;p.vy=p.vy*.986+.012;
-     const progress=Math.min(1,age/85), alpha=Math.min(1,age/10)*Math.max(0,1-(age-115)/210);
-     if(age>28){p.x+=(p.settle*w-p.x)*.003;p.y+=(p.settle*h-p.y)*.003}
-     if(alpha>0 && p.x>-12&&p.x<w+12&&p.y>-12&&p.y<h+12)bead(p.x,p.y,p.r*(.55+progress*.8),alpha*.78);
+     const age=t-p.delay;if(age<0)continue;
+     if(age<.9){p.x+=p.vx;p.y+=p.vy;p.vx*=.975;p.vy=p.vy*.975+.055}
+     else {p.x+=(p.settleX-p.x)*.018;p.y+=(p.settleY-p.y)*.018}
+     const appear=Math.min(1,age/.22),settled=Math.max(0,1-Math.max(0,t-4.8)/1.45);
+     if(p.x>-20&&p.x<w+20&&p.y>-20&&p.y<h+20)bead(p.x,p.y,p.r,appear*settled*.9);
    }
-   // Fine condensation beads remain over the whole screen before the lens clears.
-   const condensation=Math.min(1,Math.max(0,(t-1.1)/.7))*Math.max(0,1-Math.max(0,t-4.8)/1.8);
-   if(condensation>.001){for(let i=0;i<drops.length;i+=3){const p=drops[i];if(p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)bead(p.x,p.y,p.r*.85,condensation*.58)}}
-   if(t<6.4)frame=requestAnimationFrame(draw);else{ctx.clearRect(0,0,w,h);window.removeEventListener('resize',resize)}
+   // Thin, uneven rivulets catch the light and slowly run down the glass.
+   for(const p of trails){
+     const a=fade*p.alpha*(.7+.3*Math.sin(t*2+p.x));
+     if(a<=.002)continue;
+     const y=((p.y+t*p.speed*32)%(h+p.len))-p.len;
+     const g=ctx.createLinearGradient(p.x,y,p.x+p.width,y+p.len);
+     g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.35,`rgba(255,239,232,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');
+     ctx.strokeStyle=g;ctx.lineWidth=p.width;ctx.beginPath();ctx.moveTo(p.x,y);ctx.bezierCurveTo(p.x-1,y+p.len*.35,p.x+2,y+p.len*.7,p.x+p.width,y+p.len);ctx.stroke();
+   }
+   if(t<6.2)frame=requestAnimationFrame(draw);else{ctx.clearRect(0,0,w,h);window.removeEventListener('resize',resize)}
  }
  cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
 }
