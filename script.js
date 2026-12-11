@@ -1,18 +1,45 @@
 const products=[
-{id:'noir',name:'Noir Édition',tag:'THE NIGHT TREASURE',price:2499,size:'50 ml',family:'warm',mood:'The art of intrigue',notes:'Saffron · Rose · Smoked woods',desc:'A magnetic blend of luminous spice, velvet rose and deep woods. Made for evenings that become stories.',tone:'noir'},
-{id:'rose',name:'Rose After Hours',tag:'A ROMANTIC REBELLION',price:1899,size:'50 ml',family:'floral',mood:'Soft, never ordinary',notes:'Blackcurrant · Damask rose · Musk',desc:'A midnight rose softened by luminous fruit and a sensual musk finish. A little romance, with an edge.',tone:'rose'},
-{id:'amber',name:'Amber Velvet',tag:'WARMTH, REIMAGINED',price:2199,size:'50 ml',family:'warm',mood:'Your warmest memory',notes:'Bergamot · Amber · Vanilla',desc:'Golden amber meets creamy vanilla and a whisper of spice. Comforting, elegant and quietly addictive.',tone:'amber'},
-{id:'velvet',name:'Velvet Dawn',tag:'THE FIRST LIGHT',price:1699,size:'50 ml',family:'fresh',mood:'A fresh beginning',notes:'Citrus · Neroli · White musk',desc:'A clean, uplifting composition with sparkling citrus and soft white musk. The feeling of a new day.',tone:'velvet'},
-{id:'oud',name:'Oud Nocturne',tag:'DARKER BY NATURE',price:2899,size:'50 ml',family:'warm',mood:'Deeply distinctive',notes:'Cardamom · Oud · Tonka',desc:'Smouldering oud and cardamom wrapped in smooth tonka. Rich, layered and confidently understated.',tone:'oud'},
-{id:'bloom',name:'Petal Theory',tag:'A STUDY IN BLOOM',price:1799,size:'50 ml',family:'floral',mood:'A softer statement',notes:'Peony · Jasmine · Cedar',desc:'Airy petals meet delicate jasmine and grounding cedar for an effortless floral signature.',tone:'bloom'}
+{id:'noir',name:'Noir Édition',tag:'THE NIGHT TREASURE',price:2499,size:'50 ml',family:'warm',mood:'The art of intrigue',moodKey:'evening',notes:'Saffron · Rose · Smoked woods',top:'Kashmiri Saffron · Pink Pepper',heart:'Velvet Damask Rose · Incense',base:'Smoked Agarwood · Dark Amber',longevity:'10+ hrs',sillage:'Enveloping',intensity:90,desc:'A magnetic blend of luminous spice, velvet rose and deep woods. Made for evenings that become stories.',tone:'noir'},
+{id:'rose',name:'Rose After Hours',tag:'A ROMANTIC REBELLION',price:1899,size:'50 ml',family:'floral',mood:'Soft, never ordinary',moodKey:'romance',notes:'Blackcurrant · Damask rose · Musk',top:'Blackcurrant · Crushed Bergamot',heart:'Midnight Damask Rose · Peony',base:'Skin Musk · Soft Patchouli',longevity:'8–9 hrs',sillage:'Moderate',intensity:78,desc:'A midnight rose softened by luminous fruit and a sensual musk finish. A little romance, with an edge.',tone:'rose'},
+{id:'amber',name:'Amber Velvet',tag:'WARMTH, REIMAGINED',price:2199,size:'50 ml',family:'warm',mood:'Your warmest memory',moodKey:'warmth',notes:'Bergamot · Amber · Vanilla',top:'Sicilian Bergamot · Cardamom',heart:'Golden Labdanum · Benzoin',base:'Madagascar Vanilla · Sandalwood',longevity:'9–10 hrs',sillage:'Warm Trail',intensity:84,desc:'Golden amber meets creamy vanilla and a whisper of spice. Comforting, elegant and quietly addictive.',tone:'amber'},
+{id:'velvet',name:'Velvet Dawn',tag:'THE FIRST LIGHT',price:1699,size:'50 ml',family:'fresh',mood:'A fresh beginning',moodKey:'daylight',notes:'Citrus · Neroli · White musk',top:'Yuzu · Mandarin Blossom',heart:'Tunisian Neroli · White Tea',base:'Clean White Musk · Cedar',longevity:'7–8 hrs',sillage:'Airy & Crisp',intensity:68,desc:'A clean, uplifting composition with sparkling citrus and soft white musk. The feeling of a new day.',tone:'velvet'},
+{id:'oud',name:'Oud Nocturne',tag:'DARKER BY NATURE',price:2899,size:'50 ml',family:'warm',mood:'Deeply distinctive',moodKey:'evening',notes:'Cardamom · Oud · Tonka',top:'Black Cardamom · Nutmeg',heart:'Aged Oud · Leather Accord',base:'Roasted Tonka · Vetiver',longevity:'12+ hrs',sillage:'Bold',intensity:95,desc:'Smouldering oud and cardamom wrapped in smooth tonka. Rich, layered and confidently understated.',tone:'oud'},
+{id:'bloom',name:'Petal Theory',tag:'A STUDY IN BLOOM',price:1799,size:'50 ml',family:'floral',mood:'A softer statement',moodKey:'romance',notes:'Peony · Jasmine · Cedar',top:'Pear Blossom · Dewy Pear',heart:'White Peony · Night Jasmine',base:'Blonde Cedar · Cashmere Musk',longevity:'8 hrs',sillage:'Intimate',intensity:72,desc:'Airy petals meet delicate jasmine and grounding cedar for an effortless floral signature.',tone:'bloom'}
 ];
+const SIZE_MULT={'30 ml':.72,'50 ml':1,'100 ml':1.55};
+const PROMO_CODES={NEWYEAR20:{rate:.20,label:'New Year Sale 20%'},WELCOME10:{rate:.10,label:'Welcome 10%'}};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
-let cart=JSON.parse(localStorage.getItem('mm_cart_v2')||'[]'),wishlist=JSON.parse(localStorage.getItem('mm_wishlist')||'[]'),activeFilter='all',currentProduct=products[0];
+const unitPrice=(p,size='50 ml')=>Math.round(p.price*(SIZE_MULT[size]||1));
+let cart=JSON.parse(localStorage.getItem('mm_cart_v2')||'[]'),wishlist=JSON.parse(localStorage.getItem('mm_wishlist')||'[]'),activeFilter='all',currentProduct=products[0],selectedSize='50 ml';
+let activePromo=(localStorage.getItem('mm_promo')||'').toUpperCase();
+if(!PROMO_CODES[activePromo])activePromo='';
 let currentUser=JSON.parse(localStorage.getItem('mm_user')||sessionStorage.getItem('mm_user')||'null');
 let registeredUsers=JSON.parse(localStorage.getItem('mm_users')||'[]');
 let orderHistory=JSON.parse(localStorage.getItem('mm_orders')||'[]');
-let fulfillTimers=[],pendingCheckoutAuth=false,lastDisplayedOrder=JSON.parse(localStorage.getItem('mm_last_order')||'null');
+let fulfillTimers=[],pendingCheckoutAuth=false,lastDisplayedOrder=JSON.parse(localStorage.getItem('mm_last_order')||'null'),welcomeTimer=0;
 function persist(){localStorage.setItem('mm_cart_v2',JSON.stringify(cart));localStorage.setItem('mm_wishlist',JSON.stringify(wishlist));updateBag()}
+function applyPromoCode(raw,silent=false){
+ const code=String(raw||'').trim().toUpperCase();
+ if(!code){
+  activePromo='';localStorage.removeItem('mm_promo');
+  updateBag();if($('#page-checkout').classList.contains('active'))renderCheckout();
+  return true;
+ }
+ if(!PROMO_CODES[code]){
+  if(!silent)toast('Try code NEWYEAR20 (20% off) or WELCOME10 (10% off)');
+  return false;
+ }
+ activePromo=code;
+ localStorage.setItem('mm_promo',code);
+ updateBag();
+ if($('#page-checkout').classList.contains('active'))renderCheckout();
+ if(!silent)toast(`${code} applied — ${PROMO_CODES[code].label} off!`);
+ return true;
+}
+function discountAmount(sub){
+ const p=PROMO_CODES[activePromo];
+ return p?Math.round(sub*p.rate):0;
+}
 function saveUserSession(user,remember=true){
  currentUser=user;
  localStorage.removeItem('mm_user');
@@ -25,15 +52,144 @@ function saveUserSession(user,remember=true){
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
 function bottleFigure(tone='noir'){return `<div class="mini-bottle ${tone}"><div class="mini-cap"></div><div class="mini-neck"></div><div class="mini-body"><div class="mini-label"><small>MERIDIAN MYSTICS</small><b>${tone==='rose'?'ROSE':tone==='amber'?'AMBER':tone==='velvet'?'VELVET':tone==='oud'?'OUD':tone==='bloom'?'PETAL':'NOIR'}<br>${tone==='noir'?'ÉDITION':'COLLECTION'}</b><i>EAU DE PARFUM</i></div></div></div>`}
 function bottle(tone='noir',small=false){return `<div class="product-visual ${tone} ${small?'small':''}"><div class="visual-glow"></div>${bottleFigure(tone)}<span class="visual-spark">✦</span></div>`}
-function productCard(p){return `<article class="product-card reveal"><button class="wish ${wishlist.includes(p.id)?'saved':''}" data-wish="${p.id}" aria-label="Save ${p.name}">${wishlist.includes(p.id)?'♥':'♡'}</button><button class="product-open" data-product="${p.id}">${bottle(p.tone)}<span class="card-view">DISCOVER ↗</span></button><div class="card-info"><div><span class="card-tag">${p.tag}</span><h3><button data-product="${p.id}">${p.name}</button></h3><p>${p.notes}</p></div><b>${money(p.price)}</b></div><button class="quick-add" data-add="${p.id}">ADD TO BAG <span>+</span></button></article>`}
+function productCard(p){return `<article class="product-card reveal"><button class="quick-view-btn" type="button" data-quick="${p.id}">QUICK VIEW</button><button class="wish ${wishlist.includes(p.id)?'saved':''}" data-wish="${p.id}" aria-label="Save ${p.name}">${wishlist.includes(p.id)?'♥':'♡'}</button><button class="product-open" data-product="${p.id}">${bottle(p.tone)}<span class="card-view">DISCOVER ↗</span></button><div class="card-info"><div><span class="card-tag">${p.tag}</span><h3><button data-product="${p.id}">${p.name}</button></h3><p>${p.notes}</p></div><b>${money(p.price)}</b></div><button class="quick-add" data-add="${p.id}">ADD TO BAG <span>+</span></button></article>`}
 function renderProducts(){const featured=products.slice(0,3);$('#featured-grid').innerHTML=featured.map(productCard).join('');let list=products.filter(p=>activeFilter==='all'||p.family===activeFilter);const sort=$('#sort-select')?.value;if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);$('#collection-grid').innerHTML=list.map(productCard).join('');reveal()}
+function renderFinder(moodKey='evening'){
+ $$('#finder-pills .finder-pill').forEach(b=>b.classList.toggle('active',b.dataset.mood===moodKey));
+ const match=products.find(p=>p.moodKey===moodKey)||products[0];
+ const box=$('#finder-result');if(!box)return;
+ box.innerHTML=`<div class="finder-art">${bottleFigure(match.tone)}</div><div class="finder-copy"><p class="eyebrow">RECOMMENDED FOR YOUR MOOD</p><h3>${match.name}</h3><p>${match.desc}</p><div class="finder-notes">${match.top} · ${match.heart} · ${match.base}</div><div class="finder-actions"><button class="primary-btn" data-add="${match.id}">ADD TO BAG — ${money(match.price)} <span>+</span></button><button class="outline-btn" data-product="${match.id}">EXPLORE NOTES ↗</button></div></div>`;
+}
+function openQuickModal(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ $('#modal-content').innerHTML=`<div class="quick-layout"><div>${bottle(p.tone)}</div><div class="quick-copy"><p class="eyebrow">${p.tag}</p><h2>${p.name}</h2><strong class="detail-price">${money(p.price)}</strong><p>${p.desc}</p><div class="pyramid-grid"><div><small>TOP</small><b>${p.top}</b></div><div><small>HEART</small><b>${p.heart}</b></div><div><small>BASE</small><b>${p.base}</b></div></div><div class="detail-actions"><button class="primary-btn" data-add="${p.id}">ADD TO BAG <span>+</span></button><button class="outline-btn" data-product="${p.id}">FULL DETAILS ↗</button></div></div></div>`;
+ $('#quick-modal').classList.add('open');
+}
 function reveal(){const els=$$('.reveal:not(.seen)');if(!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('seen'));return}const io=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('seen');io.unobserve(en.target)}}),{threshold:.08});els.forEach(e=>io.observe(e))}
-function go(page){$$('.page').forEach(p=>p.classList.toggle('active',p.dataset.view===page));$$('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===page));$('#main-nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});if(page==='checkout')renderCheckout();if(page==='login')updateAccountUI();if(page==='success'&&lastDisplayedOrder&&!$('#order-number').textContent)hydrateSuccess(lastDisplayedOrder,false);history.replaceState(null,'','#'+page);setTimeout(reveal,80)}
-function openProduct(id){const p=products.find(x=>x.id===id);if(!p)return;currentProduct=p;$('#product-detail').innerHTML=`<div class="detail-art">${bottle(p.tone)}</div><div class="detail-copy"><p class="eyebrow">${p.tag}</p><h1>${p.name.split(' ').slice(0,-1).join(' ')} <em>${p.name.split(' ').slice(-1)}</em></h1><div class="detail-rating">★★★★★ <span>4.9 · Fragrance favourite</span></div><strong class="detail-price">${money(p.price)}</strong><span class="detail-size">EAU DE PARFUM · ${p.size}</span><p>${p.desc}</p><div class="notes-box"><span>SCENT NOTES</span><b>${p.notes}</b></div><div class="detail-actions"><button class="primary-btn" data-add="${p.id}">ADD TO BAG — ${money(p.price)} <span>+</span></button><button class="wish-large" data-wish="${p.id}">${wishlist.includes(p.id)?'♥ SAVED':'♡ SAVE'}</button></div><p class="shipping-line">✦ Complimentary shipping on orders above ₹1,499</p><button class="back-link" data-go="collection">← BACK TO COLLECTION</button></div>`;go('product')}
-function add(id){const p=products.find(x=>x.id===id);if(!p)return;const row=cart.find(x=>x.id===id);if(row)row.qty++;else cart.push({id:p.id,qty:1});persist();toast(`${p.name} added to your bag`)}
-function toggleWish(id){wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];persist();renderProducts();updateAccountUI();if($('#page-product').classList.contains('active'))openProduct(id);toast(wishlist.includes(id)?'Saved to your wishlist':'Removed from wishlist')}
-function subtotal(){return cart.reduce((s,x)=>s+(products.find(p=>p.id===x.id)?.price||0)*x.qty,0)}
-function updateBag(){const count=cart.reduce((s,x)=>s+x.qty,0);$('#bag-count').textContent=count;$('#drawer-count').textContent=`(${count})`;$('#bag-subtotal').textContent=money(subtotal());$('#shipping-message').textContent=subtotal()>=1499?'Your order qualifies for complimentary shipping.':'Add '+money(1499-subtotal())+' more for complimentary shipping.';$('#bag-items').innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return `<div class="bag-row">${bottle(p.tone,true)}<div class="bag-row-info"><b>${p.name}</b><small>${p.size} · ${money(p.price)}</small><div class="qty-control"><button data-qty="${p.id}" data-delta="-1">−</button><span>${x.qty}</span><button data-qty="${p.id}" data-delta="1">+</button><button class="remove" data-remove="${p.id}">REMOVE</button></div></div><strong>${money(p.price*x.qty)}</strong></div>`}).join(''):'<div class="empty-bag"><span>✧</span><h3>Your bag is waiting.</h3><p>Find a fragrance that feels like you.</p><button class="outline-btn" data-go="collection">EXPLORE SCENTS</button></div>'}
+let currentPage='home',lastPageBeforeProduct='collection',lastScrollBeforeProduct=0,pageTransTimer=0,cartPopupTimer=0;
+const PAGE_LABELS={home:'HOME',collection:'COLLECTION',story:'OUR STORY',contact:'CONTACT',login:'ACCOUNT',checkout:'CHECKOUT',success:'ORDER'};
+function syncNavIndicator(link){
+ const ind=$('#nav-indicator'),nav=$('#main-nav');
+ if(!ind||!nav)return;
+ const target=link||nav.querySelector('a.active');
+ if(!target||!target.offsetWidth){ind.classList.remove('visible');return;}
+ ind.style.left=target.offsetLeft+'px';
+ ind.style.width=target.offsetWidth+'px';
+ ind.classList.add('visible');
+}
+function go(page,instantScroll=false,fromPopState=false,restoreY=null){
+ if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur?.();
+ $('#quick-modal')?.classList.remove('open');
+ $('#main-nav').classList.remove('open');
+ clearTimeout(pageTransTimer);
+ const prev=$('.page.active');
+ const next=$(`#page-${page}`);
+ if(!next)return;
+ const shimmer=$('#nav-shimmer');
+ if(shimmer){shimmer.classList.remove('run');void shimmer.offsetWidth;shimmer.classList.add('run');}
+ if(page==='product'&&currentPage&&currentPage!=='product'){
+  lastPageBeforeProduct=currentPage;
+  lastScrollBeforeProduct=scrollY;
+ }
+ currentPage=page;
+ $$('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
+ syncNavIndicator();
+ const activateNext=()=>{
+  $$('.page').forEach(p=>p.classList.remove('active','leaving'));
+  next.classList.add('active');
+  if(restoreY!==null){
+   requestAnimationFrame(()=>window.scrollTo({top:restoreY,behavior:'smooth'}));
+  }else{
+   window.scrollTo({top:0,behavior:instantScroll?'instant':'smooth'});
+  }
+  if(page==='checkout')renderCheckout();
+  if(page==='login')updateAccountUI();
+  if(page==='success'&&lastDisplayedOrder&&!$('#order-number').textContent)hydrateSuccess(lastDisplayedOrder,false);
+  setTimeout(reveal,80);
+ };
+ if(prev&&prev!==next&&!instantScroll){
+  prev.classList.add('leaving');
+  prev.classList.remove('active');
+  pageTransTimer=setTimeout(activateNext,190);
+ }else{
+  activateNext();
+ }
+ if(!fromPopState){
+  const targetHash='#'+page;
+  if(location.hash!==targetHash)history.pushState({page},'',targetHash);
+ }
+}
+function goBackFromProduct(){
+ const target=lastPageBeforeProduct||'collection';
+ const y=lastScrollBeforeProduct||0;
+ go(target,false,false,y);
+}
+function openProduct(id,size='50 ml'){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ if(currentPage&&currentPage!=='product'){
+  lastPageBeforeProduct=currentPage;
+  lastScrollBeforeProduct=scrollY;
+ }
+ currentProduct=p;selectedSize=size;
+ const price=unitPrice(p,size);
+ const related=products.filter(x=>x.id!==p.id).slice(0,3);
+ const backLabel=PAGE_LABELS[lastPageBeforeProduct]||'COLLECTION';
+ $('#product-detail').innerHTML=`<div class="product-back-bar"><button type="button" class="product-back-btn" data-back-product>← BACK TO ${backLabel}</button></div><div class="detail-art">${bottle(p.tone)}</div><div class="detail-copy"><p class="eyebrow">${p.tag}</p><h1>${p.name.split(' ').slice(0,-1).join(' ')} <em>${p.name.split(' ').slice(-1)}</em></h1><div class="detail-rating">★★★★★ <span>4.9 · Verified collectors</span></div><strong class="detail-price" id="detail-price">${money(price)}</strong><span class="detail-size">EAU DE PARFUM · ${size}</span><div class="size-row">${Object.keys(SIZE_MULT).map(s=>`<button type="button" class="size-pill ${s===size?'active':''}" data-pick-size="${s}">${s}</button>`).join('')}</div><p>${p.desc}</p><div class="pyramid-grid"><div><small>TOP NOTES</small><b>${p.top}</b></div><div><small>HEART NOTES</small><b>${p.heart}</b></div><div><small>BASE NOTES</small><b>${p.base}</b></div></div><div class="meters"><div class="meter-row"><span>LONGEVITY</span><div class="meter-bar"><i style="width:${p.intensity}%"></i></div><b>${p.longevity}</b></div><div class="meter-row"><span>SILLAGE</span><div class="meter-bar"><i style="width:${Math.min(100,p.intensity-6)}%"></i></div><b>${p.sillage}</b></div></div><div class="detail-actions"><button class="primary-btn" id="detail-add-btn" data-add="${p.id}" data-size="${size}">ADD TO BAG — ${money(price)} <span>+</span></button><button class="wish-large" data-wish="${p.id}">${wishlist.includes(p.id)?'♥ SAVED':'♡ SAVE'}</button></div><p class="shipping-line">✦ Complimentary shipping on orders above ₹1,499 · Code NEWYEAR20 for 20% off</p><button class="back-link" type="button" data-back-product>← BACK TO ${backLabel}</button></div><div class="related-section" style="grid-column:1/-1"><h2>You may also <em>adore.</em></h2><div class="product-grid">${related.map(productCard).join('')}</div></div>`;
+ go('product');
+}
+function showCartPopup(p,size){
+ const pop=$('#cart-popup');
+ if(!pop)return;
+ $('#cart-popup-bottle').innerHTML=bottleFigure(p.tone);
+ $('#cart-popup-name').textContent=p.name;
+ $('#cart-popup-meta').textContent=`${size} · ${money(unitPrice(p,size))}`;
+ const count=cart.reduce((s,x)=>s+x.qty,0),sub=subtotal(),afterDisc=Math.max(0,sub-discountAmount(sub));
+ $('#cart-popup-bag').textContent=`Bag: ${count} ${count===1?'item':'items'} · ${money(afterDisc)}`;
+ pop.classList.remove('show');
+ void pop.offsetWidth;
+ pop.classList.add('show');
+ clearTimeout(cartPopupTimer);
+ cartPopupTimer=setTimeout(()=>pop.classList.remove('show'),4200);
+}
+function add(id,size='50 ml',triggerBtn=null){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const row=cart.find(x=>x.id===id&&(x.size||'50 ml')===size);
+ if(row)row.qty++;else cart.push({id:p.id,qty:1,size});
+ persist();
+ const bagBtn=$('#bag-open');
+ if(bagBtn){bagBtn.classList.remove('bump');void bagBtn.offsetWidth;bagBtn.classList.add('bump');}
+ if(triggerBtn){
+  if(!triggerBtn.dataset.origHtml)triggerBtn.dataset.origHtml=triggerBtn.innerHTML;
+  triggerBtn.classList.add('added');
+  triggerBtn.innerHTML='✓ ADDED TO BAG';
+  clearTimeout(triggerBtn._addedTimer);
+  triggerBtn._addedTimer=setTimeout(()=>{
+   triggerBtn.classList.remove('added');
+   if(triggerBtn.dataset.origHtml)triggerBtn.innerHTML=triggerBtn.dataset.origHtml;
+  },1200);
+ }
+ showCartPopup(p,size);
+}
+function toggleWish(id){wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];persist();renderProducts();updateAccountUI();if($('#page-product').classList.contains('active'))openProduct(id,selectedSize);toast(wishlist.includes(id)?'Saved to your wishlist':'Removed from wishlist')}
+function subtotal(){return cart.reduce((s,x)=>{const p=products.find(y=>y.id===x.id);return s+(p?unitPrice(p,x.size||'50 ml'):0)*x.qty},0)}
+function updateBag(){
+ const count=cart.reduce((s,x)=>s+x.qty,0),sub=subtotal(),disc=discountAmount(sub),afterDisc=Math.max(0,sub-disc);
+ $('#bag-count').textContent=count;$('#drawer-count').textContent=`(${count})`;
+ $('#bag-subtotal').textContent=money(sub);
+ const discRow=$('#bag-discount-row');
+ if(discRow){
+  discRow.hidden=disc<=0;
+  if(disc>0){
+   $('#bag-discount-label').textContent=`(${activePromo})`;
+   $('#bag-discount').textContent=`-${money(disc)}`;
+  }
+ }
+ if($('#bag-promo-input')&&activePromo&&!$('#bag-promo-input').value)$('#bag-promo-input').value=activePromo;
+ const fill=$('#shipping-meter-fill');
+ if(fill)fill.style.width=Math.min(100,(afterDisc/1499)*100)+'%';
+ $('#shipping-message').textContent=afterDisc>=1499?'Your order qualifies for complimentary shipping.':'Add '+money(1499-afterDisc)+' more for complimentary shipping.';
+ $('#bag-items').innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);const sz=x.size||'50 ml';const up=unitPrice(p,sz);return `<div class="bag-row">${bottle(p.tone,true)}<div class="bag-row-info"><b>${p.name}</b><small>${sz} · ${money(up)}</small><div class="qty-control"><button data-qty="${p.id}" data-size="${sz}" data-delta="-1">−</button><span>${x.qty}</span><button data-qty="${p.id}" data-size="${sz}" data-delta="1">+</button><button class="remove" data-remove="${p.id}" data-size="${sz}">REMOVE</button></div></div><strong>${money(up*x.qty)}</strong></div>`}).join(''):'<div class="empty-bag"><span>✧</span><h3>Your bag is waiting.</h3><p>Find a fragrance that feels like you.</p><button class="outline-btn" data-go="collection">EXPLORE SCENTS</button></div>';
+}
 function drawer(open){$('#bag-drawer').classList.toggle('open',open);$('#drawer-backdrop').classList.toggle('show',open);document.body.classList.toggle('locked',open)}
 function updateAccountUI(){
  const btn=$('#account-btn');
@@ -120,11 +276,21 @@ function registerSubmit(e){
 }
 function renderCheckout(){
  if(!cart.length){toast('Your bag is empty');go('collection');return}
- $('#checkout-items').innerHTML=cart.map(x=>{const p=products.find(y=>y.id===x.id);return `<div class="summary-product"><span>${p.name} × ${x.qty}</span><b>${money(p.price*x.qty)}</b></div>`}).join('');
- const sub=subtotal(),ship=sub>=1499?0:99;
+ $('#checkout-items').innerHTML=cart.map(x=>{const p=products.find(y=>y.id===x.id);const sz=x.size||'50 ml';return `<div class="summary-product"><span>${p.name} (${sz}) × ${x.qty}</span><b>${money(unitPrice(p,sz)*x.qty)}</b></div>`}).join('');
+ const sub=subtotal(),disc=discountAmount(sub),afterDisc=Math.max(0,sub-disc),ship=afterDisc>=1499?0:99;
  $('#checkout-subtotal').textContent=money(sub);
+ const discRow=$('#checkout-discount-row');
+ if(discRow){
+  discRow.hidden=disc<=0;
+  if(disc>0){
+   $('#checkout-discount-label').textContent=`(${activePromo})`;
+   $('#checkout-discount').textContent=`-${money(disc)}`;
+  }
+ }
+ if($('#checkout-promo-input')&&activePromo)$('#checkout-promo-input').value=activePromo;
+ if($('#checkout-promo-note'))$('#checkout-promo-note').textContent=activePromo?`${activePromo} applied — ${PROMO_CODES[activePromo].label} off!`:'';
  $('#checkout-shipping').textContent=ship?money(ship):'COMPLIMENTARY';
- $('#checkout-total').textContent=money(sub+ship);
+ $('#checkout-total').textContent=money(afterDisc+ship);
  const form=$('#checkout-form');
  if(currentUser&&form){
   if(!form.elements.name.value)form.elements.name.value=currentUser.name;
@@ -150,7 +316,7 @@ function setFulfillStep(activeStep){
   el.classList.toggle('active',s===activeStep);
  });
 }
-function hydrateSuccess(record,animate=true){
+function hydrateSuccess(record,animate=true,forceMotion=false){
  lastDisplayedOrder=record;
  const {order,details,items}=record;
  $('#order-number').textContent=`ORDER REFERENCE · ${order}`;
@@ -163,8 +329,9 @@ function hydrateSuccess(record,animate=true){
  if(packItem){
   packItem.innerHTML=bottleFigure(primary.tone)+(totalCount>1?`<span class="pack-item-badge">×${totalCount}</span>`:'');
  }
- if(animate)playFulfillmentAnimation(details.city);
- else{
+ if(animate){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>playFulfillmentAnimation(details.city,forceMotion)));
+ }else{
   clearFulfillTimers();
   const stage=$('#fulfill-stage'),summary=$('#success-summary');
   stage?.classList.remove('phase-boxing','phase-closing','phase-dispatching');
@@ -174,11 +341,12 @@ function hydrateSuccess(record,animate=true){
   summary?.classList.add('ready');
  }
 }
-function playFulfillmentAnimation(city='YOUR DOOR'){
+function playFulfillmentAnimation(city='YOUR DOOR',forceMotion=false){
  clearFulfillTimers();
  const stage=$('#fulfill-stage'),summary=$('#success-summary'),status=$('#fulfill-status-text');
  if(!stage||!summary)return;
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(forceMotion)document.body.classList.add('force-motion');
+ const reduced=!forceMotion&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  stage.classList.remove('phase-boxing','phase-closing','phase-dispatching','phase-done');
  summary.classList.remove('ready');
  if(reduced){
@@ -215,17 +383,17 @@ function playFulfillmentAnimation(city='YOUR DOOR'){
 function orderSubmit(e){
  e.preventDefault();
  if(!cart.length){go('collection');return}
- const form=new FormData(e.target),sub=subtotal(),shipping=sub>=1499?0:99,order='MM'+Date.now().toString().slice(-8);
+ const form=new FormData(e.target),sub=subtotal(),disc=discountAmount(sub),afterDisc=Math.max(0,sub-disc),shipping=afterDisc>=1499?0:99,order='MM'+Date.now().toString().slice(-8);
  const orderedItems=cart.map(x=>({...x}));
- const details={name:form.get('name'),email:form.get('email'),phone:form.get('phone'),address:form.get('address'),city:form.get('city'),state:form.get('state'),pincode:form.get('pincode'),payment:form.get('payment'),total:sub+shipping};
+ const details={name:form.get('name'),email:form.get('email'),phone:form.get('phone'),address:form.get('address'),city:form.get('city'),state:form.get('state'),pincode:form.get('pincode'),payment:form.get('payment'),promo:activePromo||null,discount:disc,total:afterDisc+shipping};
  const record={order,details,items:orderedItems,userEmail:currentUser?.email||null,createdAt:new Date().toISOString()};
  localStorage.setItem('mm_last_order',JSON.stringify(record));
  orderHistory.unshift(record);
  orderHistory=orderHistory.slice(0,20);
  localStorage.setItem('mm_orders',JSON.stringify(orderHistory));
  cart=[];persist();e.target.reset();
- hydrateSuccess(record,true);
- go('success');
+ go('success',true);
+ hydrateSuccess(record,true,true);
 }
 let sprayFrame=0,sprayCleanup=null,introTimers=[];
 function clearIntroRun(){
@@ -241,7 +409,8 @@ function runLensSpray(originX,originY){
  const drops=[],plumes=[],streaks=[],drips=[];
  const resize=()=>{
   dpr=Math.min(window.devicePixelRatio||1,2);
-  w=innerWidth;h=innerHeight;
+  w=Math.max(canvas.clientWidth||0,document.documentElement.clientWidth||0,innerWidth||0);
+  h=Math.max(canvas.clientHeight||0,document.documentElement.clientHeight||0,innerHeight||0);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   canvas.style.width=w+'px';canvas.style.height=h+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -449,11 +618,12 @@ function runLensSpray(originX,originY){
  sprayFrame=requestAnimationFrame(draw);
 }
 
-function startIntroSequence(){
+function startIntroSequence(forceMotion=false){
  const el=$('#intro'),bottle=$('#intro-bottle'),nozzle=$('#intro-nozzle');
  if(!el)return;
  clearIntroRun();
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(forceMotion)document.body.classList.add('force-motion');
+ const reduced=!forceMotion&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(reduced){
   el.classList.add('gone');
   document.body.classList.remove('intro-active','intro-revealing');
@@ -489,15 +659,145 @@ function startIntroSequence(){
  introTimers.push(setTimeout(()=>finishIntro(false),8250));
 }
 
+function openWelcomeModal(force=false){
+ if(!force){
+  if(currentUser||localStorage.getItem('mm_welcome_done')||sessionStorage.getItem('mm_welcome_dismissed'))return;
+  if(!$('#page-home')?.classList.contains('active'))return;
+ }
+ $('#welcome-feedback').textContent='';
+ $('#welcome-modal')?.classList.add('open');
+}
+function closeWelcomeModal(dismiss=true){
+ $('#welcome-modal')?.classList.remove('open');
+ if(dismiss)sessionStorage.setItem('mm_welcome_dismissed','1');
+}
+function scheduleWelcomePopup(delay=750){
+ clearTimeout(welcomeTimer);
+ welcomeTimer=setTimeout(()=>openWelcomeModal(false),delay);
+}
+function welcomeSignupSubmit(e){
+ e.preventDefault();
+ const fd=new FormData(e.target);
+ const name=String(fd.get('name')||'').trim();
+ const email=String(fd.get('email')||'').trim().toLowerCase();
+ const password=String(fd.get('password')||'');
+ if(!registeredUsers.some(u=>u.email.toLowerCase()===email)){
+  const newUser={name,email,password,mood:'Warm & Amber'};
+  registeredUsers.push(newUser);
+  localStorage.setItem('mm_users',JSON.stringify(registeredUsers));
+  saveUserSession({name,email,mood:'Warm & Amber'},true);
+ }else{
+  const existing=registeredUsers.find(u=>u.email.toLowerCase()===email);
+  if(existing.password!==password){
+   $('#welcome-feedback').textContent='This email is already registered — please use Sign In or a different email.';
+   return;
+  }
+  saveUserSession({name:existing.name,email:existing.email,mood:existing.mood},true);
+ }
+ localStorage.setItem('mm_welcome_done','1');
+ applyPromoCode('WELCOME10',true);
+ e.target.reset();
+ closeWelcomeModal(false);
+ toast(`Welcome, ${name.split(/\s+/)[0]}! WELCOME10 (10% off) is applied.`);
+}
+
+function initHeroEmbers(){
+ const canvas=$('#hero-embers'),ctx=canvas?.getContext('2d');
+ if(!canvas||!ctx)return;
+ let w=0,h=0,dpr=1;
+ const particles=[];
+ const resize=()=>{
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  w=canvas.parentElement?.clientWidth||innerWidth;
+  h=canvas.parentElement?.clientHeight||innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ };
+ resize();
+ window.addEventListener('resize',resize,{passive:true});
+ for(let i=0;i<34;i++){
+  particles.push({
+   x:Math.random()*w,y:Math.random()*h,
+   r:.8+Math.random()*2.2,
+   vx:(Math.random()-.5)*.28,
+   vy:-.18-Math.random()*.45,
+   a:.18+Math.random()*.45,
+   gold:Math.random()>.38,
+   phase:Math.random()*Math.PI*2
+  });
+ }
+ function tick(now){
+  ctx.clearRect(0,0,w,h);
+  if($('#page-home')?.classList.contains('active')&&!document.body.classList.contains('intro-active')){
+   const t=now*.001;
+   for(const p of particles){
+    p.x+=p.vx+Math.sin(t+p.phase)*.15;
+    p.y+=p.vy;
+    if(p.y<-10){p.y=h+10;p.x=Math.random()*w;}
+    if(p.x<-10)p.x=w+10;if(p.x>w+10)p.x=-10;
+    const pulse=.6+.4*Math.sin(t*1.8+p.phase);
+    ctx.fillStyle=p.gold?`rgba(233,199,139,${p.a*pulse})`:`rgba(255,140,145,${p.a*pulse})`;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+   }
+  }
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+
+function initLiveEnhancements(){
+ initHeroEmbers();
+ const hero=$('#page-home .hero'),heroBottle=$('#hero-bottle');
+ if(hero&&heroBottle&&window.matchMedia('(pointer: fine)').matches){
+  hero.addEventListener('pointermove',e=>{
+   const r=hero.getBoundingClientRect();
+   const dx=((e.clientX-r.left)/r.width-.5)*14;
+   const dy=((e.clientY-r.top)/r.height-.5)*10;
+   heroBottle.style.transform=`translate3d(${dx*.6}px,${dy*.6}px,0) rotateY(${dx*.7}deg) rotateX(${-dy*.5}deg)`;
+  });
+  hero.addEventListener('pointerleave',()=>{heroBottle.style.transform='';});
+ }
+ const viewersEl=$('#live-viewers');
+ if(viewersEl){
+  let viewers=18;
+  setInterval(()=>{
+   viewers=Math.max(14,Math.min(27,viewers+(Math.random()>.5?1:-1)));
+   viewersEl.textContent=viewers;
+  },4800);
+ }
+ const prog=$('#scroll-progress'),topBtn=$('#back-to-top');
+ const onScroll=()=>{
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const pct=max>0?Math.min(100,(scrollY/max)*100):0;
+  if(prog)prog.style.width=pct+'%';
+  if(topBtn)topBtn.classList.toggle('show',scrollY>460);
+  document.body.classList.toggle('scrolled',scrollY>42);
+ };
+ window.addEventListener('scroll',onScroll,{passive:true});
+ onScroll();
+ if(topBtn)topBtn.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+ const nav=$('#main-nav');
+ if(nav){
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('pointerenter',()=>syncNavIndicator(a)));
+  nav.addEventListener('pointerleave',()=>syncNavIndicator());
+  window.addEventListener('resize',()=>syncNavIndicator(),{passive:true});
+  requestAnimationFrame(()=>syncNavIndicator());
+ }
+ window.addEventListener('popstate',e=>{
+  const target=e.state?.page||location.hash.replace('#','')||'home';
+  if($(`#page-${target}`))go(target,false,true);
+ });
+}
+
 function intro(){
  const el=$('#intro');
  if(!el)return;
  const hash=location.hash.replace('#','');
- if(hash&&hash!=='home'){
+ if(hash&&hash!=='home'&&hash!=='product'){
   el.classList.add('gone');
   return;
  }
- startIntroSequence();
+ startIntroSequence(true);
 }
 
 function finishIntro(immediate=false){
@@ -508,35 +808,59 @@ function finishIntro(immediate=false){
   document.body.classList.remove('intro-active','intro-revealing');
   el.classList.remove('poised','spraying','blurred','fading','revealing');
   el.classList.add('gone');
+  scheduleWelcomePopup(650);
   return;
  }
  el.classList.add('gone');
  introTimers.push(setTimeout(()=>{
   document.body.classList.remove('intro-active','intro-revealing');
   el.classList.remove('poised','spraying','blurred','fading','revealing');
+  scheduleWelcomePopup(550);
  },700));
 }
 
 function replayIntro(){
- if(!$('#page-home').classList.contains('active'))go('home');
+ closeWelcomeModal(false);
+ if(!$('#page-home').classList.contains('active'))go('home',true);
  window.scrollTo({top:0,behavior:'instant'});
- startIntroSequence();
+ startIntroSequence(true);
 }
 // Global interactions
 document.addEventListener('click',e=>{
+ const applyCode=e.target.closest('[data-apply-code]');if(applyCode){applyPromoCode(applyCode.dataset.applyCode);return}
+ const openWel=e.target.closest('[data-open-welcome]');if(openWel){openWelcomeModal(true);return}
+ const closeWel=e.target.closest('[data-close-welcome]');if(closeWel){closeWelcomeModal(true);return}
+ const moodBtn=e.target.closest('[data-mood]');if(moodBtn){renderFinder(moodBtn.dataset.mood);return}
+ const sizeBtn=e.target.closest('[data-pick-size]');if(sizeBtn){
+  selectedSize=sizeBtn.dataset.pickSize;
+  const price=unitPrice(currentProduct,selectedSize);
+  $$('.size-pill').forEach(x=>x.classList.toggle('active',x===sizeBtn));
+  if($('#detail-price'))$('#detail-price').textContent=money(price);
+  const szEl=$('.detail-size');if(szEl)szEl.textContent=`EAU DE PARFUM · ${selectedSize}`;
+  const addEl=$('#detail-add-btn');if(addEl){addEl.dataset.size=selectedSize;addEl.innerHTML=`ADD TO BAG — ${money(price)} <span>+</span>`;}
+  return;
+ }
+ const quickBtn=e.target.closest('[data-quick]');if(quickBtn){openQuickModal(quickBtn.dataset.quick);return}
+ const faqQ=e.target.closest('.faq-q');if(faqQ){faqQ.parentElement.classList.toggle('open');return}
  const authTab=e.target.closest('[data-auth-tab]');if(authTab){switchAuthTab(authTab.dataset.authTab);return}
  const pwToggle=e.target.closest('[data-toggle-pw]');if(pwToggle){const input=pwToggle.previousElementSibling;if(input){const show=input.type==='password';input.type=show?'text':'password';pwToggle.textContent=show?'HIDE':'SHOW';}return}
- const replayOrd=e.target.closest('[data-replay-order]');if(replayOrd){const found=orderHistory.find(o=>o.order===replayOrd.dataset.replayOrder);if(found){hydrateSuccess(found,true);go('success');}return}
+ const replayOrd=e.target.closest('[data-replay-order]');if(replayOrd){const found=orderHistory.find(o=>o.order===replayOrd.dataset.replayOrder);if(found){go('success',true);hydrateSuccess(found,true,true);}return}
+ const backProd=e.target.closest('[data-back-product]');if(backProd){goBackFromProduct();return}
  const goBtn=e.target.closest('[data-go],[data-page]');if(goBtn){e.preventDefault();go(goBtn.dataset.go||goBtn.dataset.page);return}
  const prod=e.target.closest('[data-product]');if(prod){openProduct(prod.dataset.product);return}
- const addBtn=e.target.closest('[data-add]');if(addBtn){add(addBtn.dataset.add);return}
+ const addBtn=e.target.closest('[data-add]');if(addBtn){add(addBtn.dataset.add,addBtn.dataset.size||'50 ml',addBtn);return}
  const wish=e.target.closest('[data-wish]');if(wish){toggleWish(wish.dataset.wish);return}
- const qty=e.target.closest('[data-qty]');if(qty){const row=cart.find(x=>x.id===qty.dataset.qty);row.qty+=Number(qty.dataset.delta);if(row.qty<=0)cart=cart.filter(x=>x!==row);persist();return}
- const rem=e.target.closest('[data-remove]');if(rem){cart=cart.filter(x=>x.id!==rem.dataset.remove);persist();return}
+ const qty=e.target.closest('[data-qty]');if(qty){const sz=qty.dataset.size||'50 ml';const row=cart.find(x=>x.id===qty.dataset.qty&&(x.size||'50 ml')===sz);if(row){row.qty+=Number(qty.dataset.delta);if(row.qty<=0)cart=cart.filter(x=>x!==row);persist();}return}
+ const rem=e.target.closest('[data-remove]');if(rem){const sz=rem.dataset.size||'50 ml';cart=cart.filter(x=>!(x.id===rem.dataset.remove&&(x.size||'50 ml')===sz));persist();return}
  if(e.target.closest('[data-close-modal]'))$('#quick-modal').classList.remove('open');
 });
-$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{$('#search-panel').classList.toggle('open');$('#search-input').focus()};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.toLowerCase();const matches=products.filter(p=>(p.name+p.notes+p.desc).toLowerCase().includes(q));$('#search-results').innerHTML=q?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>Try “amber”, “rose” or “musk”.</small>'};$('#checkout-form').onsubmit=orderSubmit;$('#signin-form').onsubmit=signinSubmit;$('#register-form').onsubmit=registerSubmit;$('#signout-btn').onclick=()=>{saveUserSession(null);toast('You have signed out')};$('#forgot-pw-btn').onclick=()=>{$('#signin-feedback').textContent='Password reset is simulated in this demo — create a new account anytime.'};$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder)playFulfillmentAnimation(lastDisplayedOrder.details?.city)};$('#contact-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received in this demo.'};$('#newsletter-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.'};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;
-renderProducts();updateBag();updateAccountUI();
+$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{$('#search-panel').classList.toggle('open');$('#search-input').focus()};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.toLowerCase();const matches=products.filter(p=>(p.name+p.notes+p.desc).toLowerCase().includes(q));$('#search-results').innerHTML=q?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>Try “amber”, “rose” or “musk”.</small>'};$('#checkout-form').onsubmit=orderSubmit;$('#signin-form').onsubmit=signinSubmit;$('#register-form').onsubmit=registerSubmit;$('#welcome-signup-form').onsubmit=welcomeSignupSubmit;$('#bag-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#bag-promo-input').value)};$('#checkout-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#checkout-promo-input').value)};$('#promo-close').onclick=()=>$('#promo-bar').classList.add('hidden');$('#signout-btn').onclick=()=>{saveUserSession(null);toast('You have signed out')};$('#forgot-pw-btn').onclick=()=>{$('#signin-feedback').textContent='Password reset is simulated in this demo — create a new account anytime.'};$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder){window.scrollTo({top:0,behavior:'instant'});playFulfillmentAnimation(lastDisplayedOrder.details?.city,true)}};$('#contact-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received in this demo.'};$('#newsletter-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.'};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;
+$('#cart-popup-close').onclick=()=>$('#cart-popup').classList.remove('show');
+$('#cart-popup-view').onclick=()=>{$('#cart-popup').classList.remove('show');drawer(true)};
+$('#cart-popup-checkout').onclick=()=>{$('#cart-popup').classList.remove('show');if(cart.length)go('checkout')};
+$('#cart-popup').addEventListener('pointerenter',()=>clearTimeout(cartPopupTimer));
+$('#cart-popup').addEventListener('pointerleave',()=>{cartPopupTimer=setTimeout(()=>$('#cart-popup').classList.remove('show'),2600)});
+renderProducts();renderFinder('evening');updateBag();updateAccountUI();initLiveEnhancements();
 const initialHash=location.hash.replace('#','');
-if(initialHash&&initialHash!=='home'&&$(`#page-${initialHash}`))go(initialHash);
+if(initialHash&&initialHash!=='home'&&initialHash!=='product'&&$(`#page-${initialHash}`))go(initialHash,true,true);
 intro();reveal();
