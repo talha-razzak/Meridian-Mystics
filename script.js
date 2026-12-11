@@ -1,16 +1,23 @@
 const products=[
-{id:'noir',name:'Noir Édition',tag:'THE NIGHT TREASURE',price:2499,size:'50 ml',family:'warm',mood:'The art of intrigue',moodKey:'evening',notes:'Saffron · Rose · Smoked woods',top:'Kashmiri Saffron · Pink Pepper',heart:'Velvet Damask Rose · Incense',base:'Smoked Agarwood · Dark Amber',longevity:'10+ hrs',sillage:'Enveloping',intensity:90,desc:'A magnetic blend of luminous spice, velvet rose and deep woods. Made for evenings that become stories.',tone:'noir'},
-{id:'rose',name:'Rose After Hours',tag:'A ROMANTIC REBELLION',price:1899,size:'50 ml',family:'floral',mood:'Soft, never ordinary',moodKey:'romance',notes:'Blackcurrant · Damask rose · Musk',top:'Blackcurrant · Crushed Bergamot',heart:'Midnight Damask Rose · Peony',base:'Skin Musk · Soft Patchouli',longevity:'8–9 hrs',sillage:'Moderate',intensity:78,desc:'A midnight rose softened by luminous fruit and a sensual musk finish. A little romance, with an edge.',tone:'rose'},
-{id:'amber',name:'Amber Velvet',tag:'WARMTH, REIMAGINED',price:2199,size:'50 ml',family:'warm',mood:'Your warmest memory',moodKey:'warmth',notes:'Bergamot · Amber · Vanilla',top:'Sicilian Bergamot · Cardamom',heart:'Golden Labdanum · Benzoin',base:'Madagascar Vanilla · Sandalwood',longevity:'9–10 hrs',sillage:'Warm Trail',intensity:84,desc:'Golden amber meets creamy vanilla and a whisper of spice. Comforting, elegant and quietly addictive.',tone:'amber'},
-{id:'velvet',name:'Velvet Dawn',tag:'THE FIRST LIGHT',price:1699,size:'50 ml',family:'fresh',mood:'A fresh beginning',moodKey:'daylight',notes:'Citrus · Neroli · White musk',top:'Yuzu · Mandarin Blossom',heart:'Tunisian Neroli · White Tea',base:'Clean White Musk · Cedar',longevity:'7–8 hrs',sillage:'Airy & Crisp',intensity:68,desc:'A clean, uplifting composition with sparkling citrus and soft white musk. The feeling of a new day.',tone:'velvet'},
-{id:'oud',name:'Oud Nocturne',tag:'DARKER BY NATURE',price:2899,size:'50 ml',family:'warm',mood:'Deeply distinctive',moodKey:'evening',notes:'Cardamom · Oud · Tonka',top:'Black Cardamom · Nutmeg',heart:'Aged Oud · Leather Accord',base:'Roasted Tonka · Vetiver',longevity:'12+ hrs',sillage:'Bold',intensity:95,desc:'Smouldering oud and cardamom wrapped in smooth tonka. Rich, layered and confidently understated.',tone:'oud'},
-{id:'bloom',name:'Petal Theory',tag:'A STUDY IN BLOOM',price:1799,size:'50 ml',family:'floral',mood:'A softer statement',moodKey:'romance',notes:'Peony · Jasmine · Cedar',top:'Pear Blossom · Dewy Pear',heart:'White Peony · Night Jasmine',base:'Blonde Cedar · Cashmere Musk',longevity:'8 hrs',sillage:'Intimate',intensity:72,desc:'Airy petals meet delicate jasmine and grounding cedar for an effortless floral signature.',tone:'bloom'}
+{id:'noir',name:'Noir Édition',tag:'THE NIGHT TREASURE',price:2499,size:'50 ml',family:'warm',occasion:'evening',intensityBand:'bold',badge:'SIGNATURE',mood:'The art of intrigue',moodKey:'evening',notes:'Saffron · Rose · Smoked woods',top:'Kashmiri Saffron · Pink Pepper',heart:'Velvet Damask Rose · Incense',base:'Smoked Agarwood · Dark Amber',longevity:'10+ hrs',sillage:'Enveloping',intensity:90,desc:'A magnetic blend of luminous spice, velvet rose and deep woods. Made for evenings that become stories.',tone:'noir'},
+{id:'rose',name:'Rose After Hours',tag:'A ROMANTIC REBELLION',price:1899,size:'50 ml',family:'floral',occasion:'evening',intensityBand:'balanced',badge:'BESTSELLER',mood:'Soft, never ordinary',moodKey:'romance',notes:'Blackcurrant · Damask rose · Musk',top:'Blackcurrant · Crushed Bergamot',heart:'Midnight Damask Rose · Peony',base:'Skin Musk · Soft Patchouli',longevity:'8–9 hrs',sillage:'Moderate',intensity:78,desc:'A midnight rose softened by luminous fruit and a sensual musk finish. A little romance, with an edge.',tone:'rose'},
+{id:'amber',name:'Amber Velvet',tag:'WARMTH, REIMAGINED',price:2199,size:'50 ml',family:'warm',occasion:'signature',intensityBand:'balanced',badge:'BESTSELLER',mood:'Your warmest memory',moodKey:'warmth',notes:'Bergamot · Amber · Vanilla',top:'Sicilian Bergamot · Cardamom',heart:'Golden Labdanum · Benzoin',base:'Madagascar Vanilla · Sandalwood',longevity:'9–10 hrs',sillage:'Warm Trail',intensity:84,desc:'Golden amber meets creamy vanilla and a whisper of spice. Comforting, elegant and quietly addictive.',tone:'amber'},
+{id:'velvet',name:'Velvet Dawn',tag:'THE FIRST LIGHT',price:1699,size:'50 ml',family:'fresh',occasion:'daytime',intensityBand:'airy',badge:'DAYLIGHT',mood:'A fresh beginning',moodKey:'daylight',notes:'Citrus · Neroli · White musk',top:'Yuzu · Mandarin Blossom',heart:'Tunisian Neroli · White Tea',base:'Clean White Musk · Cedar',longevity:'7–8 hrs',sillage:'Airy & Crisp',intensity:68,desc:'A clean, uplifting composition with sparkling citrus and soft white musk. The feeling of a new day.',tone:'velvet'},
+{id:'oud',name:'Oud Nocturne',tag:'DARKER BY NATURE',price:2899,size:'50 ml',family:'woody',occasion:'evening',intensityBand:'bold',badge:'EXTRAIT',mood:'Deeply distinctive',moodKey:'evening',notes:'Cardamom · Oud · Tonka',top:'Black Cardamom · Nutmeg',heart:'Aged Oud · Leather Accord',base:'Roasted Tonka · Vetiver',longevity:'12+ hrs',sillage:'Bold',intensity:95,desc:'Smouldering oud and cardamom wrapped in smooth tonka. Rich, layered and confidently understated.',tone:'oud'},
+{id:'bloom',name:'Petal Theory',tag:'A STUDY IN BLOOM',price:1799,size:'50 ml',family:'floral',occasion:'daytime',intensityBand:'airy',badge:'INTIMATE',mood:'A softer statement',moodKey:'romance',notes:'Peony · Jasmine · Cedar',top:'Pear Blossom · Dewy Pear',heart:'White Peony · Night Jasmine',base:'Blonde Cedar · Cashmere Musk',longevity:'8 hrs',sillage:'Intimate',intensity:72,desc:'Airy petals meet delicate jasmine and grounding cedar for an effortless floral signature.',tone:'bloom'},
+{id:'saffron',name:'Saffron Dusk',tag:'SPICED GOLDEN HOUR',price:2399,size:'50 ml',family:'warm',occasion:'evening',intensityBand:'bold',badge:'NEW',mood:'Molten twilight warmth',moodKey:'warmth',notes:'Red Saffron · Honey · Labdanum',top:'Kashmiri Saffron · Bitter Almond',heart:'Wild Honey · Golden Osmanthus',base:'Labdanum · Smoked Cedar',longevity:'10 hrs',sillage:'Warm Trail',intensity:88,desc:'Sun-warmed saffron steeped in wild blossom honey and resinous amber. Luminous as dusk settles.',tone:'saffron'},
+{id:'neroli',name:'Neroli Meridian',tag:'COASTAL CLARITY',price:1649,size:'50 ml',family:'fresh',occasion:'daytime',intensityBand:'airy',badge:'LIMITED',mood:'Sunlit sea breeze',moodKey:'daylight',notes:'Bergamot · Sea Salt · Vetiver',top:'Calabrian Bergamot · Crushed Mint',heart:'Sea Salt · Orange Blossom',base:'Haitian Vetiver · White Cedar',longevity:'7–8 hrs',sillage:'Crisp & Luminous',intensity:65,desc:'Cool coastal mineral air laced with bitter orange blossom and crisp vetiver.',tone:'neroli'},
+{id:'cedar',name:'Cedar Reverie',tag:'SILENT ARCHITECTURE',price:2299,size:'50 ml',family:'woody',occasion:'signature',intensityBand:'balanced',badge:'ATELIER',mood:'Grounded composure',moodKey:'evening',notes:'Atlas Cedar · Fig Leaf · Sandalwood',top:'Green Fig Leaf · Black Pepper',heart:'Atlas Cedar · Smoked Iris',base:'Mysore Sandalwood · Ambergris',longevity:'9+ hrs',sillage:'Tailored',intensity:83,desc:'Dry, sculptural cedarwood softened by green fig leaf and creamy sandalwood for effortless poise.',tone:'cedar'}
 ];
+const FAMILY_LABELS={warm:'WARM & AMBER',floral:'FLORAL',fresh:'FRESH',woody:'WOODY & OUD'};
+const OCCASION_LABELS={evening:'Evening & Noir',signature:'All-Day Signature',daytime:'Daytime & Crisp'};
+const INTENSITY_LABELS={bold:'Bold Extrait (10+ hrs)',balanced:'Balanced (8–10 hrs)',airy:'Airy & Light (6–8 hrs)'};
+const PRICE_LABELS={under2000:'Under ₹2,000','2000-2500':'₹2,000 – ₹2,500',above2500:'₹2,500 & Above'};
 const SIZE_MULT={'30 ml':.72,'50 ml':1,'100 ml':1.55};
 const PROMO_CODES={NEWYEAR20:{rate:.20,label:'New Year Sale 20%'},WELCOME10:{rate:.10,label:'Welcome 10%'}};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
 const unitPrice=(p,size='50 ml')=>Math.round(p.price*(SIZE_MULT[size]||1));
-let cart=JSON.parse(localStorage.getItem('mm_cart_v2')||'[]'),wishlist=JSON.parse(localStorage.getItem('mm_wishlist')||'[]'),activeFilter='all',currentProduct=products[0],selectedSize='50 ml';
+let cart=JSON.parse(localStorage.getItem('mm_cart_v2')||'[]'),wishlist=JSON.parse(localStorage.getItem('mm_wishlist')||'[]'),activeFilter='all',collectionQuery='',activeOccasion='all',activeIntensity='all',activePrice='all',currentProduct=products[0],selectedSize='50 ml';
 let activePromo=(localStorage.getItem('mm_promo')||'').toUpperCase();
 if(!PROMO_CODES[activePromo])activePromo='';
 let currentUser=JSON.parse(localStorage.getItem('mm_user')||sessionStorage.getItem('mm_user')||'null');
@@ -50,22 +57,107 @@ function saveUserSession(user,remember=true){
  updateAccountUI();
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
-function bottleFigure(tone='noir'){return `<div class="mini-bottle ${tone}"><div class="mini-cap"></div><div class="mini-neck"></div><div class="mini-body"><div class="mini-label"><small>MERIDIAN MYSTICS</small><b>${tone==='rose'?'ROSE':tone==='amber'?'AMBER':tone==='velvet'?'VELVET':tone==='oud'?'OUD':tone==='bloom'?'PETAL':'NOIR'}<br>${tone==='noir'?'ÉDITION':'COLLECTION'}</b><i>EAU DE PARFUM</i></div></div></div>`}
+const BOTTLE_LABELS={rose:['ROSE','COLLECTION'],amber:['AMBER','COLLECTION'],velvet:['VELVET','COLLECTION'],oud:['OUD','COLLECTION'],bloom:['PETAL','COLLECTION'],saffron:['SAFFRON','COLLECTION'],neroli:['NEROLI','COLLECTION'],cedar:['CEDAR','COLLECTION'],noir:['NOIR','ÉDITION']};
+function bottleFigure(tone='noir'){const [a,b]=BOTTLE_LABELS[tone]||BOTTLE_LABELS.noir;return `<div class="mini-bottle ${tone}"><div class="mini-cap"></div><div class="mini-neck"></div><div class="mini-body"><div class="mini-label"><small>MERIDIAN MYSTICS</small><b>${a}<br>${b}</b><i>EAU DE PARFUM</i></div></div></div>`}
 function bottle(tone='noir',small=false){return `<div class="product-visual ${tone} ${small?'small':''}"><div class="visual-glow"></div>${bottleFigure(tone)}<span class="visual-spark">✦</span></div>`}
-function productCard(p){return `<article class="product-card reveal"><button class="quick-view-btn" type="button" data-quick="${p.id}">QUICK VIEW</button><button class="wish ${wishlist.includes(p.id)?'saved':''}" data-wish="${p.id}" aria-label="Save ${p.name}">${wishlist.includes(p.id)?'♥':'♡'}</button><button class="product-open" data-product="${p.id}">${bottle(p.tone)}<span class="card-view">DISCOVER ↗</span></button><div class="card-info"><div><span class="card-tag">${p.tag}</span><h3><button data-product="${p.id}">${p.name}</button></h3><p>${p.notes}</p></div><b>${money(p.price)}</b></div><button class="quick-add" data-add="${p.id}">ADD TO BAG <span>+</span></button></article>`}
-function renderProducts(){const featured=products.slice(0,3);$('#featured-grid').innerHTML=featured.map(productCard).join('');let list=products.filter(p=>activeFilter==='all'||p.family===activeFilter);const sort=$('#sort-select')?.value;if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);$('#collection-grid').innerHTML=list.map(productCard).join('');reveal()}
-function renderFinder(moodKey='evening'){
+function productCard(p){return `<article class="product-card reveal"><button class="quick-view-btn" type="button" data-quick="${p.id}">QUICK VIEW</button><button class="wish ${wishlist.includes(p.id)?'saved':''}" data-wish="${p.id}" aria-label="Save ${p.name}">${wishlist.includes(p.id)?'♥':'♡'}</button><button class="product-open" data-product="${p.id}">${bottle(p.tone)}<span class="card-badge">${p.badge}</span><span class="card-view">DISCOVER ↗</span></button><div class="card-info"><div><span class="card-tag">${p.tag}</span><h3><button data-product="${p.id}">${p.name}</button></h3><p>${p.notes}</p><div class="card-meta-line">${FAMILY_LABELS[p.family]||''} · ${p.longevity}</div></div><b>${money(p.price)}</b></div><button class="quick-add" data-add="${p.id}">ADD TO BAG <span>+</span></button></article>`}
+function resetCollectionFilters(){
+ activeFilter='all';collectionQuery='';activeOccasion='all';activeIntensity='all';activePrice='all';
+ if($('#collection-search'))$('#collection-search').value='';
+ if($('#collection-search-clear'))$('#collection-search-clear').hidden=true;
+ if($('#filter-occasion'))$('#filter-occasion').value='all';
+ if($('#filter-intensity'))$('#filter-intensity').value='all';
+ if($('#filter-price'))$('#filter-price').value='all';
+ $$('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));
+ renderProducts();
+}
+function renderProducts(){
+ const featured=products.slice(0,3);
+ $('#featured-grid').innerHTML=featured.map(productCard).join('');
+ $$('[data-count]').forEach(el=>{
+  const key=el.dataset.count;
+  const n=key==='all'?products.length:products.filter(p=>p.family===key).length;
+  el.textContent=`(${n})`;
+ });
+ const q=collectionQuery.trim().toLowerCase();
+ let list=products.filter(p=>{
+  if(activeFilter!=='all'&&p.family!==activeFilter)return false;
+  if(activeOccasion!=='all'&&p.occasion!==activeOccasion)return false;
+  if(activeIntensity!=='all'&&p.intensityBand!==activeIntensity)return false;
+  if(activePrice==='under2000'&&p.price>=2000)return false;
+  if(activePrice==='2000-2500'&&(p.price<2000||p.price>2500))return false;
+  if(activePrice==='above2500'&&p.price<=2500)return false;
+  if(q){
+   const hay=`${p.name} ${p.tag} ${p.notes} ${p.top} ${p.heart} ${p.base} ${p.mood} ${p.desc} ${FAMILY_LABELS[p.family]||''}`.toLowerCase();
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ });
+ const sort=$('#sort-select')?.value;
+ if(sort==='low')list.sort((a,b)=>a.price-b.price);
+ else if(sort==='high')list.sort((a,b)=>b.price-a.price);
+ else if(sort==='intensity')list.sort((a,b)=>b.intensity-a.intensity);
+ else if(sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));
+ const grid=$('#collection-grid');
+ if(grid){
+  grid.innerHTML=list.length
+   ?list.map(productCard).join('')
+   :`<div class="collection-empty"><span>✧</span><h3>No fragrances match those filters.</h3><p>Try clearing one of your refinements or exploring all small-batch scents.</p><button type="button" class="outline-btn" data-reset-filters>RESET ALL FILTERS</button></div>`;
+ }
+ const countEl=$('#collection-count');
+ if(countEl)countEl.textContent=`Showing ${list.length} of ${products.length} fragrances`;
+ const chips=[];
+ if(activeFilter!=='all')chips.push({type:'family',label:FAMILY_LABELS[activeFilter]});
+ if(activeOccasion!=='all')chips.push({type:'occasion',label:OCCASION_LABELS[activeOccasion]});
+ if(activeIntensity!=='all')chips.push({type:'intensity',label:INTENSITY_LABELS[activeIntensity]});
+ if(activePrice!=='all')chips.push({type:'price',label:PRICE_LABELS[activePrice]});
+ if(q)chips.push({type:'query',label:`“${collectionQuery.trim()}”`});
+ const chipsEl=$('#active-filter-chips');
+ if(chipsEl)chipsEl.innerHTML=chips.map(c=>`<button type="button" class="active-chip" data-clear-chip="${c.type}">${c.label} <span>×</span></button>`).join('');
+ const resetBtn=$('#reset-filters-btn');
+ if(resetBtn)resetBtn.hidden=chips.length===0;
+ reveal();
+}
+let finderAnimTimer=0,currentMoodKey='evening';
+function syncFinderGlider(){
+ const glider=$('#finder-glider'),wrap=$('#finder-pills');
+ const active=wrap?.querySelector('.finder-pill.active');
+ if(!glider||!wrap||!active||!active.offsetWidth){if(glider)glider.style.opacity='0';return;}
+ glider.style.opacity='1';
+ glider.style.left=active.offsetLeft+'px';
+ glider.style.top=active.offsetTop+'px';
+ glider.style.width=active.offsetWidth+'px';
+ glider.style.height=active.offsetHeight+'px';
+}
+function renderFinder(moodKey='evening',animate=false){
+ currentMoodKey=moodKey;
  $$('#finder-pills .finder-pill').forEach(b=>b.classList.toggle('active',b.dataset.mood===moodKey));
+ syncFinderGlider();
+ const section=$('#scent-finder');
+ if(section)section.dataset.activeMood=moodKey;
  const match=products.find(p=>p.moodKey===moodKey)||products[0];
  const box=$('#finder-result');if(!box)return;
- box.innerHTML=`<div class="finder-art">${bottleFigure(match.tone)}</div><div class="finder-copy"><p class="eyebrow">RECOMMENDED FOR YOUR MOOD</p><h3>${match.name}</h3><p>${match.desc}</p><div class="finder-notes">${match.top} · ${match.heart} · ${match.base}</div><div class="finder-actions"><button class="primary-btn" data-add="${match.id}">ADD TO BAG — ${money(match.price)} <span>+</span></button><button class="outline-btn" data-product="${match.id}">EXPLORE NOTES ↗</button></div></div>`;
+ const markup=`<div class="finder-art"><div class="finder-halo"></div><span class="finder-spark-a">✦</span>${bottleFigure(match.tone)}<span class="finder-spark-b">✧</span></div><div class="finder-copy"><p class="eyebrow">RECOMMENDED FOR YOUR MOOD · ${match.tag}</p><h3>${match.name}</h3><p>${match.desc}</p><div class="finder-note-chips"><span><b>TOP</b>${match.top}</span><span><b>HEART</b>${match.heart}</span><span><b>BASE</b>${match.base}</span></div><div class="finder-stats"><span>LONGEVITY <b>${match.longevity}</b></span><span>SILLAGE <b>${match.sillage}</b></span><span>CONCENTRATION <b>22% EXTRAIT</b></span></div><div class="finder-actions"><button class="primary-btn" data-add="${match.id}">ADD TO BAG — ${money(match.price)} <span>+</span></button><button class="outline-btn" data-product="${match.id}">EXPLORE NOTES ↗</button></div></div>`;
+ clearTimeout(finderAnimTimer);
+ if(!animate){
+  box.innerHTML=markup;
+  return;
+ }
+ box.classList.remove('entering');
+ box.classList.add('switching');
+ finderAnimTimer=setTimeout(()=>{
+  box.innerHTML=markup;
+  box.classList.remove('switching');
+  void box.offsetWidth;
+  box.classList.add('entering');
+ },210);
 }
 function openQuickModal(id){
  const p=products.find(x=>x.id===id);if(!p)return;
  $('#modal-content').innerHTML=`<div class="quick-layout"><div>${bottle(p.tone)}</div><div class="quick-copy"><p class="eyebrow">${p.tag}</p><h2>${p.name}</h2><strong class="detail-price">${money(p.price)}</strong><p>${p.desc}</p><div class="pyramid-grid"><div><small>TOP</small><b>${p.top}</b></div><div><small>HEART</small><b>${p.heart}</b></div><div><small>BASE</small><b>${p.base}</b></div></div><div class="detail-actions"><button class="primary-btn" data-add="${p.id}">ADD TO BAG <span>+</span></button><button class="outline-btn" data-product="${p.id}">FULL DETAILS ↗</button></div></div></div>`;
  $('#quick-modal').classList.add('open');
 }
-function reveal(){const els=$$('.reveal:not(.seen)');if(!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('seen'));return}const io=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('seen');io.unobserve(en.target)}}),{threshold:.08});els.forEach(e=>io.observe(e))}
+function reveal(){const els=$$('.reveal:not(.seen)');if(!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('seen'));return}const io=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('seen');io.unobserve(en.target)}}),{threshold:.05});els.forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.top<innerHeight+40&&r.bottom>-20){e.classList.add('seen');}else{io.observe(e);}})}
 let currentPage='home',lastPageBeforeProduct='collection',lastScrollBeforeProduct=0,pageTransTimer=0,cartPopupTimer=0;
 const PAGE_LABELS={home:'HOME',collection:'COLLECTION',story:'OUR STORY',contact:'CONTACT',login:'ACCOUNT',checkout:'CHECKOUT',success:'ORDER'};
 function syncNavIndicator(link){
@@ -80,6 +172,7 @@ function syncNavIndicator(link){
 function go(page,instantScroll=false,fromPopState=false,restoreY=null){
  if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur?.();
  $('#quick-modal')?.classList.remove('open');
+ $('#search-panel')?.classList.remove('open');
  $('#main-nav').classList.remove('open');
  clearTimeout(pageTransTimer);
  const prev=$('.page.active');
@@ -102,6 +195,7 @@ function go(page,instantScroll=false,fromPopState=false,restoreY=null){
   }else{
    window.scrollTo({top:0,behavior:instantScroll?'instant':'smooth'});
   }
+  if(page==='home')requestAnimationFrame(()=>syncFinderGlider());
   if(page==='checkout')renderCheckout();
   if(page==='login')updateAccountUI();
   if(page==='success'&&lastDisplayedOrder&&!$('#order-number').textContent)hydrateSuccess(lastDisplayedOrder,false);
@@ -175,6 +269,7 @@ function subtotal(){return cart.reduce((s,x)=>{const p=products.find(y=>y.id===x
 function updateBag(){
  const count=cart.reduce((s,x)=>s+x.qty,0),sub=subtotal(),disc=discountAmount(sub),afterDisc=Math.max(0,sub-disc);
  $('#bag-count').textContent=count;$('#drawer-count').textContent=`(${count})`;
+ $('#bag-open')?.classList.toggle('has-items',count>0);
  $('#bag-subtotal').textContent=money(sub);
  const discRow=$('#bag-discount-row');
  if(discRow){
@@ -190,7 +285,7 @@ function updateBag(){
  $('#shipping-message').textContent=afterDisc>=1499?'Your order qualifies for complimentary shipping.':'Add '+money(1499-afterDisc)+' more for complimentary shipping.';
  $('#bag-items').innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);const sz=x.size||'50 ml';const up=unitPrice(p,sz);return `<div class="bag-row">${bottle(p.tone,true)}<div class="bag-row-info"><b>${p.name}</b><small>${sz} · ${money(up)}</small><div class="qty-control"><button data-qty="${p.id}" data-size="${sz}" data-delta="-1">−</button><span>${x.qty}</span><button data-qty="${p.id}" data-size="${sz}" data-delta="1">+</button><button class="remove" data-remove="${p.id}" data-size="${sz}">REMOVE</button></div></div><strong>${money(up*x.qty)}</strong></div>`}).join(''):'<div class="empty-bag"><span>✧</span><h3>Your bag is waiting.</h3><p>Find a fragrance that feels like you.</p><button class="outline-btn" data-go="collection">EXPLORE SCENTS</button></div>';
 }
-function drawer(open){$('#bag-drawer').classList.toggle('open',open);$('#drawer-backdrop').classList.toggle('show',open);document.body.classList.toggle('locked',open)}
+function drawer(open){if(open)$('#cart-popup')?.classList.remove('show');$('#bag-drawer').classList.toggle('open',open);$('#drawer-backdrop').classList.toggle('show',open);document.body.classList.toggle('locked',open)}
 function updateAccountUI(){
  const btn=$('#account-btn');
  if(btn){
@@ -468,8 +563,8 @@ function runLensSpray(originX,originY){
   drips.push({
    x:startX,y:startY,
    r:3.2+Math.random()*3.3,
-   speed:20+Math.random()*34,
-   startT:1.35+Math.random()*1.1,
+   speed:24+Math.random()*36,
+   startT:.65+Math.random()*.65,
    wobble:Math.random()*Math.PI*2,
    alpha:.58+Math.random()*.3
   });
@@ -513,8 +608,8 @@ function runLensSpray(originX,originY){
   const t=(now-start)/1000;
   ctx.clearRect(0,0,w,h);
 
-  // Hold droplets on the blurred screen until t = 3.70s, then fade them completely out by t = 5.45s
-  const evapRaw=Math.max(0,Math.min(1,1-(t-3.70)/1.75));
+  // Hold droplets on the blurred screen until t = 2.05s, then fade them completely out by t = 3.20s
+  const evapRaw=Math.max(0,Math.min(1,1-(t-2.05)/1.15));
   const evap=evapRaw*evapRaw*(3-2*evapRaw);
   if(evap<=0){
    if(sprayCleanup){sprayCleanup();sprayCleanup=null;}
@@ -559,7 +654,7 @@ function runLensSpray(originX,originY){
    const cx=ox+(p.tx-ox)*ease;
    const cy=oy+(p.ty-oy)*ease;
    const cr=14+p.maxR*ease;
-   const mistFade=Math.max(0,1-Math.max(0,age-1.4)/2.8)*evap;
+   const mistFade=Math.max(0,1-Math.max(0,age-.8)/1.8)*evap;
    const a=p.alpha*mistFade;
    if(a<=.002)continue;
    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,cr);
@@ -608,7 +703,7 @@ function runLensSpray(originX,originY){
    drawBead(cx,cy,dr.r*evapScale,.9,1.15,a);
   }
 
-  if(t<5.55){
+  if(t<3.30){
    sprayFrame=requestAnimationFrame(draw);
   }else{
    if(sprayCleanup){sprayCleanup();sprayCleanup=null;}
@@ -635,7 +730,7 @@ function startIntroSequence(forceMotion=false){
  document.body.classList.add('intro-active');
 
  // 1. Bottle glides forward slightly and holds poised
- introTimers.push(setTimeout(()=>el.classList.add('poised'),750));
+ introTimers.push(setTimeout(()=>el.classList.add('poised'),450));
  // 2. Actuator presses & perfume sprays directly at the screen
  introTimers.push(setTimeout(()=>{
   bottle?.classList.add('pressing','flash');
@@ -644,19 +739,19 @@ function startIntroSequence(forceMotion=false){
   const ox=rect&&rect.width?(rect.left+rect.width/2):innerWidth*.5;
   const oy=rect&&rect.height?(rect.top+rect.height/2):innerHeight*.36;
   runLensSpray(ox,oy);
- },1250));
- introTimers.push(setTimeout(()=>bottle?.classList.remove('pressing'),1480));
+ },820));
+ introTimers.push(setTimeout(()=>bottle?.classList.remove('pressing'),1020));
  // 3. Screen blurs behind the mist and droplets while site stays hidden
- introTimers.push(setTimeout(()=>el.classList.add('blurred'),1550));
- // 4. Bottle silhouette fades away completely while droplets glisten and evaporate (by ~6.70s)
- introTimers.push(setTimeout(()=>el.classList.add('fading'),4650));
- // 5. Only AFTER drops have completely faded (6.75s), reveal the landing page
+ introTimers.push(setTimeout(()=>el.classList.add('blurred'),1080));
+ // 4. Bottle silhouette fades away completely while droplets glisten and evaporate
+ introTimers.push(setTimeout(()=>el.classList.add('fading'),2750));
+ // 5. After drops have evaporated (~4.02s), reveal the landing page
  introTimers.push(setTimeout(()=>{
   el.classList.add('revealing');
   document.body.classList.add('intro-revealing');
- },6750));
+ },4050));
  // 6. Finish cleanly once reveal transition settles
- introTimers.push(setTimeout(()=>finishIntro(false),8250));
+ introTimers.push(setTimeout(()=>finishIntro(false),4950));
 }
 
 function openWelcomeModal(force=false){
@@ -745,8 +840,102 @@ function initHeroEmbers(){
  requestAnimationFrame(tick);
 }
 
+const CAROUSEL_IDS=['noir','amber','rose','oud','velvet'];
+let carouselIndex=0,carouselTimer=0;
+function setCarouselSlide(nextIdx){
+ const slides=$$('#carousel-track .carousel-slide');
+ const dots=$$('#carousel-dots .carousel-dot');
+ if(!slides.length)return;
+ carouselIndex=(nextIdx+slides.length)%slides.length;
+ const track=$('#carousel-track');
+ if(track)track.style.transform=`translateX(-${carouselIndex*100}%)`;
+ slides.forEach((s,i)=>s.classList.toggle('active',i===carouselIndex));
+ dots.forEach((d,i)=>{
+  d.classList.remove('active');
+  if(i===carouselIndex){void d.offsetWidth;d.classList.add('active');}
+ });
+ const counter=$('#carousel-counter');
+ if(counter)counter.textContent=`${String(carouselIndex+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+}
+function resetCarouselAuto(){
+ clearInterval(carouselTimer);
+ carouselTimer=setInterval(()=>{
+  if($('#page-home')?.classList.contains('active')&&!document.body.classList.contains('intro-active')){
+   setCarouselSlide(carouselIndex+1);
+  }
+ },6000);
+}
+function initHomeCarousel(){
+ const track=$('#carousel-track'),dots=$('#carousel-dots'),viewport=$('#carousel-viewport'),section=$('#home-carousel-section');
+ if(!track||!dots)return;
+ const items=CAROUSEL_IDS.map(id=>products.find(p=>p.id===id)).filter(Boolean);
+ track.innerHTML=items.map((p,idx)=>{
+  const parts=p.name.split(' ');
+  const first=parts.slice(0,-1).join(' ');
+  const last=parts.slice(-1)[0];
+  return `<article class="carousel-slide ${idx===0?'active':''}">
+   <div class="carousel-slide-art ${p.tone}">
+    <span class="carousel-slide-tag">0${idx+1} · ${p.badge}</span>
+    ${bottleFigure(p.tone)}
+   </div>
+   <div class="carousel-slide-copy">
+    <p class="eyebrow">${p.tag}</p>
+    <h3>${first?first+' ':''}<em>${last}</em></h3>
+    <p>${p.desc}</p>
+    <div class="carousel-specs">
+     <div><small>TOP</small><b>${p.top}</b></div>
+     <div><small>HEART</small><b>${p.heart}</b></div>
+     <div><small>LONGEVITY</small><b>${p.longevity}</b></div>
+    </div>
+    <div class="carousel-actions">
+     <button type="button" class="primary-btn" data-add="${p.id}">ADD TO BAG — ${money(p.price)} <span>+</span></button>
+     <button type="button" class="outline-btn" data-product="${p.id}">DISCOVER SCENT ↗</button>
+    </div>
+   </div>
+  </article>`;
+ }).join('');
+ dots.innerHTML=items.map((p,idx)=>`<button type="button" class="carousel-dot ${idx===0?'active':''}" data-carousel-dot="${idx}" aria-label="Show ${p.name}"></button>`).join('');
+ $('#carousel-prev')?.addEventListener('click',()=>{setCarouselSlide(carouselIndex-1);resetCarouselAuto();});
+ $('#carousel-next')?.addEventListener('click',()=>{setCarouselSlide(carouselIndex+1);resetCarouselAuto();});
+ dots.addEventListener('click',e=>{
+  const d=e.target.closest('[data-carousel-dot]');
+  if(!d)return;
+  setCarouselSlide(Number(d.dataset.carouselDot));
+  resetCarouselAuto();
+ });
+ section?.addEventListener('pointerenter',()=>clearInterval(carouselTimer));
+ section?.addEventListener('pointerleave',resetCarouselAuto);
+ let dragStartX=null;
+ viewport?.addEventListener('pointerdown',e=>{dragStartX=e.clientX;});
+ viewport?.addEventListener('pointerup',e=>{
+  if(dragStartX===null)return;
+  const dx=e.clientX-dragStartX;
+  dragStartX=null;
+  if(Math.abs(dx)>45){setCarouselSlide(carouselIndex+(dx<0?1:-1));resetCarouselAuto();}
+ });
+ setCarouselSlide(0);
+ resetCarouselAuto();
+}
+const STORY_CHAPTERS=[
+ {num:'01',title:'Born from quiet contrast.',body:'Meridian Mystics began with a single question: why do most perfumes announce themselves from across the room instead of drawing people closer? Our earliest formulas paired bright Indian spice with cool night florals and soft resinous warmth.',meta:'ATELIER ORIGIN · SMALL-BATCH PHILOSOPHY'},
+ {num:'02',title:'Harvests chosen by season.',body:'From hand-picked Pampore saffron and Kannauj copper-still damask rose to aged Assam agarwood and Calabrian bergamot, every raw botanical is selected at peak harvest rather than standardized to synthetic sameness.',meta:'18+ BOTANICAL ORIGINS · TRACEABLE EXTRACTS'},
+ {num:'03',title:'Rested for forty-two days.',body:'We never rush a pour. Each blend is compounded at 20–22% Extrait concentration and rested in cool dark glass for 42 days so top, heart, and base accords marry into a seamless trail.',meta:'42-DAY MACERATION · 250 BOTTLES PER BATCH'},
+ {num:'04',title:'Sealed as a keepsake.',body:'Every bottle is hand-filled, wrapped in burgundy velvet, ribbon-tied, and embossed with our burnished gold MM seal—turning an everyday spray into a personal ritual worth keeping.',meta:'VELVET PRESENTATION · 7-DAY DISCOVERY GUARANTEE'}
+];
+function renderChronicle(idx=0){
+ const ch=STORY_CHAPTERS[idx]||STORY_CHAPTERS[0];
+ $$('#chronicle-tabs .chronicle-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+ const panel=$('#chronicle-panel');
+ if(!panel)return;
+ panel.innerHTML=`<div class="chronicle-num">${ch.num}</div><div><h3>${ch.title}</h3><p>${ch.body}</p><small>${ch.meta}</small></div>`;
+}
+function renderSearchDefault(){
+ $('#search-results').innerHTML=products.slice(0,4).map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join('');
+}
 function initLiveEnhancements(){
  initHeroEmbers();
+ initHomeCarousel();
+ renderChronicle(0);
  const hero=$('#page-home .hero'),heroBottle=$('#hero-bottle');
  if(hero&&heroBottle&&window.matchMedia('(pointer: fine)').matches){
   hero.addEventListener('pointermove',e=>{
@@ -780,8 +969,8 @@ function initLiveEnhancements(){
  if(nav){
   nav.querySelectorAll('a').forEach(a=>a.addEventListener('pointerenter',()=>syncNavIndicator(a)));
   nav.addEventListener('pointerleave',()=>syncNavIndicator());
-  window.addEventListener('resize',()=>syncNavIndicator(),{passive:true});
-  requestAnimationFrame(()=>syncNavIndicator());
+  window.addEventListener('resize',()=>{syncNavIndicator();syncFinderGlider();},{passive:true});
+  requestAnimationFrame(()=>{syncNavIndicator();syncFinderGlider();});
  }
  window.addEventListener('popstate',e=>{
   const target=e.state?.page||location.hash.replace('#','')||'home';
@@ -816,7 +1005,7 @@ function finishIntro(immediate=false){
   document.body.classList.remove('intro-active','intro-revealing');
   el.classList.remove('poised','spraying','blurred','fading','revealing');
   scheduleWelcomePopup(550);
- },700));
+ },500));
 }
 
 function replayIntro(){
@@ -830,7 +1019,13 @@ document.addEventListener('click',e=>{
  const applyCode=e.target.closest('[data-apply-code]');if(applyCode){applyPromoCode(applyCode.dataset.applyCode);return}
  const openWel=e.target.closest('[data-open-welcome]');if(openWel){openWelcomeModal(true);return}
  const closeWel=e.target.closest('[data-close-welcome]');if(closeWel){closeWelcomeModal(true);return}
- const moodBtn=e.target.closest('[data-mood]');if(moodBtn){renderFinder(moodBtn.dataset.mood);return}
+ const moodBtn=e.target.closest('[data-mood]');if(moodBtn){renderFinder(moodBtn.dataset.mood,true);return}
+ const jumpFam=e.target.closest('[data-jump-family]');if(jumpFam){activeFilter=jumpFam.dataset.jumpFamily||'all';$$('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter===activeFilter));renderProducts();go('collection');return}
+ const addDuo=e.target.closest('[data-add-duo]');if(addDuo){const ids=addDuo.dataset.addDuo.split(',').map(s=>s.trim()).filter(Boolean);ids.forEach((id,i)=>add(id,'50 ml',i===0?addDuo:null));if(ids.length>1)toast('Layering duo added to your bag ✦');return}
+ const chapBtn=e.target.closest('[data-chapter]');if(chapBtn){renderChronicle(Number(chapBtn.dataset.chapter)||0);return}
+ const densBtn=e.target.closest('[data-density]');if(densBtn){const d=densBtn.dataset.density;$$('.density-btn').forEach(x=>x.classList.toggle('active',x===densBtn));$('#collection-grid')?.classList.toggle('compact-2',d==='2');return}
+ const clearChip=e.target.closest('[data-clear-chip]');if(clearChip){const tp=clearChip.dataset.clearChip;if(tp==='family'){activeFilter='all';$$('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));}else if(tp==='occasion'){activeOccasion='all';if($('#filter-occasion'))$('#filter-occasion').value='all';}else if(tp==='intensity'){activeIntensity='all';if($('#filter-intensity'))$('#filter-intensity').value='all';}else if(tp==='price'){activePrice='all';if($('#filter-price'))$('#filter-price').value='all';}else if(tp==='query'){collectionQuery='';if($('#collection-search'))$('#collection-search').value='';if($('#collection-search-clear'))$('#collection-search-clear').hidden=true;}renderProducts();return}
+ if(e.target.closest('[data-reset-filters]')){resetCollectionFilters();return}
  const sizeBtn=e.target.closest('[data-pick-size]');if(sizeBtn){
   selectedSize=sizeBtn.dataset.pickSize;
   const price=unitPrice(currentProduct,selectedSize);
@@ -854,7 +1049,7 @@ document.addEventListener('click',e=>{
  const rem=e.target.closest('[data-remove]');if(rem){const sz=rem.dataset.size||'50 ml';cart=cart.filter(x=>!(x.id===rem.dataset.remove&&(x.size||'50 ml')===sz));persist();return}
  if(e.target.closest('[data-close-modal]'))$('#quick-modal').classList.remove('open');
 });
-$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{$('#search-panel').classList.toggle('open');$('#search-input').focus()};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.toLowerCase();const matches=products.filter(p=>(p.name+p.notes+p.desc).toLowerCase().includes(q));$('#search-results').innerHTML=q?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>Try “amber”, “rose” or “musk”.</small>'};$('#checkout-form').onsubmit=orderSubmit;$('#signin-form').onsubmit=signinSubmit;$('#register-form').onsubmit=registerSubmit;$('#welcome-signup-form').onsubmit=welcomeSignupSubmit;$('#bag-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#bag-promo-input').value)};$('#checkout-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#checkout-promo-input').value)};$('#promo-close').onclick=()=>$('#promo-bar').classList.add('hidden');$('#signout-btn').onclick=()=>{saveUserSession(null);toast('You have signed out')};$('#forgot-pw-btn').onclick=()=>{$('#signin-feedback').textContent='Password reset is simulated in this demo — create a new account anytime.'};$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder){window.scrollTo({top:0,behavior:'instant'});playFulfillmentAnimation(lastDisplayedOrder.details?.city,true)}};$('#contact-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received in this demo.'};$('#newsletter-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.'};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;
+$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#filter-occasion')?.addEventListener('change',e=>{activeOccasion=e.target.value;renderProducts()});$('#filter-intensity')?.addEventListener('change',e=>{activeIntensity=e.target.value;renderProducts()});$('#filter-price')?.addEventListener('change',e=>{activePrice=e.target.value;renderProducts()});$('#collection-search')?.addEventListener('input',e=>{collectionQuery=e.target.value;if($('#collection-search-clear'))$('#collection-search-clear').hidden=!collectionQuery;renderProducts()});$('#collection-search-clear')?.addEventListener('click',()=>{collectionQuery='';if($('#collection-search'))$('#collection-search').value='';$('#collection-search-clear').hidden=true;renderProducts()});$('#reset-filters-btn')?.addEventListener('click',resetCollectionFilters);$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{const p=$('#search-panel');p.classList.toggle('open');if(p.classList.contains('open')){if(!$('#search-input').value)renderSearchDefault();$('#search-input').focus()}};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){renderSearchDefault();return;}const matches=products.filter(p=>(p.name+p.notes+p.desc+p.top+p.heart+p.base).toLowerCase().includes(q));$('#search-results').innerHTML=matches.length?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>No scents found — try “saffron”, “rose”, “oud” or “bergamot”.</small>'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#search-panel')?.classList.remove('open');$('#quick-modal')?.classList.remove('open');closeWelcomeModal(true);drawer(false);$('#cart-popup')?.classList.remove('show');}});$('#checkout-form').onsubmit=orderSubmit;$('#signin-form').onsubmit=signinSubmit;$('#register-form').onsubmit=registerSubmit;$('#welcome-signup-form').onsubmit=welcomeSignupSubmit;$('#bag-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#bag-promo-input').value)};$('#checkout-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#checkout-promo-input').value)};$('#promo-close').onclick=()=>$('#promo-bar').classList.add('hidden');$('#signout-btn').onclick=()=>{saveUserSession(null);toast('You have signed out')};$('#forgot-pw-btn').onclick=()=>{$('#signin-feedback').textContent='Password reset is simulated in this demo — create a new account anytime.'};$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder){window.scrollTo({top:0,behavior:'instant'});playFulfillmentAnimation(lastDisplayedOrder.details?.city,true)}};$('#contact-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received in this demo.'};$('#newsletter-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.'};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;
 $('#cart-popup-close').onclick=()=>$('#cart-popup').classList.remove('show');
 $('#cart-popup-view').onclick=()=>{$('#cart-popup').classList.remove('show');drawer(true)};
 $('#cart-popup-checkout').onclick=()=>{$('#cart-popup').classList.remove('show');if(cart.length)go('checkout')};

@@ -58,17 +58,65 @@
   </div>
   <button class="promo-close" id="promo-close" aria-label="Dismiss announcement">×</button>
 </div>
-<header class="topbar" id="topbar"><div class="nav-shimmer" id="nav-shimmer" aria-hidden="true"></div><a class="brand" href="#home" data-page="home">MERIDIAN <i>MYSTICS</i><small>SCENT, MADE UNFORGETTABLE</small></a><button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button><nav id="main-nav"><a href="#home" data-page="home" class="active">HOME</a><a href="#collection" data-page="collection">COLLECTION</a><a href="#story" data-page="story">OUR STORY</a><a href="#contact" data-page="contact">CONTACT</a><i class="nav-indicator" id="nav-indicator" aria-hidden="true"></i></nav><div class="header-actions"><button class="icon-btn" id="search-toggle" aria-label="Search">⌕</button><button class="icon-btn account-btn" id="account-btn" data-go="login" aria-label="Account">SIGN IN</button><button class="icon-btn bag-btn" id="bag-open" aria-label="Shopping bag">BAG <span id="bag-count">0</span></button></div></header>
+<header class="topbar" id="topbar"><div class="nav-shimmer" id="nav-shimmer" aria-hidden="true"></div><a class="brand" href="#home" data-page="home">MERIDIAN <i>MYSTICS</i><small>SCENT, MADE UNFORGETTABLE</small></a><button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button><nav id="main-nav"><a href="#home" data-page="home" class="active">HOME</a><a href="#collection" data-page="collection">COLLECTION</a><a href="#story" data-page="story">OUR STORY</a><a href="#contact" data-page="contact">CONTACT</a><i class="nav-indicator" id="nav-indicator" aria-hidden="true"></i></nav><div class="header-actions"><button class="icon-btn search-icon-btn" id="search-toggle" aria-label="Search fragrances"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></button><button class="icon-btn account-btn" id="account-btn" data-go="login" aria-label="Account">SIGN IN</button><button class="icon-btn bag-btn" id="bag-open" aria-label="Shopping bag">BAG <span id="bag-count">0</span></button></div></header>
 <div class="search-panel" id="search-panel"><input id="search-input" type="search" placeholder="Search fragrances, notes, moods…"><button id="search-close" aria-label="Close search">×</button><div id="search-results"></div></div>
 <main>
 <section class="page active" id="page-home" data-view="home"><div class="hero"><canvas class="hero-embers" id="hero-embers" aria-hidden="true"></canvas><div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div><div class="hero-copy reveal"><p class="eyebrow">THE ART OF A LASTING IMPRESSION</p><h1>Leave a little<br><em>mystery</em> behind.</h1><p class="hero-desc">Distinctive fragrances, composed like a story. Made for the moments that stay long after you leave.</p><div class="hero-ctas"><button class="primary-btn" data-go="collection">EXPLORE THE COLLECTION <span>↗</span></button><button class="text-btn" data-go="story">Discover our world <span>→</span></button></div><div class="hero-meta"><span>01 — 03</span><span class="live-pulse"><i></i><b id="live-viewers">18</b> EXPLORING NOW</span><button class="replay-intro-btn" id="replay-intro" type="button">REPLAY SPRAY ✦</button></div></div><div class="hero-art reveal" id="hero-art"><div class="halo"></div><div class="hero-flower">✺</div><div class="hero-bottle" id="hero-bottle"><div class="bottle-top"></div><div class="bottle-neck"></div><div class="bottle-body"><div class="bottle-shine"></div><div class="bottle-mark"><small>MERIDIAN MYSTICS</small><b>NOIR<br>ÉDITION</b><span>EAU DE PARFUM</span></div></div></div><div class="hero-reflection"></div><div class="vertical-note">THE NIGHT TREASURE · 50 ML</div><span class="floating-star star-one">✦</span><span class="floating-star star-two">✧</span></div><div class="hero-bottom"><span>SCROLL TO DISCOVER</span><span class="scroll-line"></span><span>COMPLIMENTARY SHIPPING ABOVE ₹1,499</span></div></div>
 <div class="ticker"><div> <span>✦</span> SCENT IS YOUR SILENT SIGNATURE <span>✦</span> MADE TO BE REMEMBERED <span>✦</span> NEW YEAR SALE · CODE NEWYEAR20 <span>✦</span> SCENT IS YOUR SILENT SIGNATURE <span>✦</span> MADE TO BE REMEMBERED <span>✦</span> NEW YEAR SALE · CODE NEWYEAR20 </div></div>
+<section class="home-carousel-section section-pad reveal" id="home-carousel-section">
+  <div class="carousel-header">
+    <div>
+      <p class="eyebrow">THE ATELIER SPOTLIGHT</p>
+      <h2>Curated <em>impressions.</em></h2>
+    </div>
+    <div class="carousel-controls">
+      <span class="carousel-counter" id="carousel-counter">01 / 05</span>
+      <button type="button" class="carousel-arrow" id="carousel-prev" aria-label="Previous fragrance slide">←</button>
+      <button type="button" class="carousel-arrow" id="carousel-next" aria-label="Next fragrance slide">→</button>
+    </div>
+  </div>
+  <div class="carousel-viewport" id="carousel-viewport">
+    <div class="carousel-track" id="carousel-track"></div>
+  </div>
+  <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Carousel slides"></div>
+</section>
 <section class="featured section-pad"><div class="section-heading reveal"><p class="eyebrow">THE SIGNATURE EDIT</p><h2>Find your <em>forever scent.</em></h2><p>Three moods. Three stories. One unmistakable signature.</p></div><div class="product-grid" id="featured-grid"></div><div class="center-action"><button class="outline-btn" data-go="collection">VIEW ALL FRAGRANCES ↗</button></div></section>
-<section class="scent-finder section-pad reveal" id="scent-finder">
+<section class="accords-band section-pad reveal">
+  <div class="section-heading"><p class="eyebrow">OLFACTORY FAMILIES</p><h2>Explore by <em>accord.</em></h2><p>Step directly into the mood that calls to you.</p></div>
+  <div class="accords-grid">
+    <button type="button" class="accord-card" data-jump-family="warm">
+      <span class="accord-num">01</span>
+      <b>Warm &amp; Amber</b>
+      <small>Saffron · Benzoin · Madagascar Vanilla</small>
+      <i>EXPLORE FAMILY ↗</i>
+    </button>
+    <button type="button" class="accord-card" data-jump-family="floral">
+      <span class="accord-num">02</span>
+      <b>Velvet Florals</b>
+      <small>Damask Rose · Night Jasmine · Peony</small>
+      <i>EXPLORE FAMILY ↗</i>
+    </button>
+    <button type="button" class="accord-card" data-jump-family="fresh">
+      <span class="accord-num">03</span>
+      <b>Crisp &amp; Fresh</b>
+      <small>Yuzu · Calabrian Bergamot · White Tea</small>
+      <i>EXPLORE FAMILY ↗</i>
+    </button>
+    <button type="button" class="accord-card" data-jump-family="woody">
+      <span class="accord-num">04</span>
+      <b>Woody &amp; Oud</b>
+      <small>Aged Agarwood · Atlas Cedar · Vetiver</small>
+      <i>EXPLORE FAMILY ↗</i>
+    </button>
+  </div>
+</section>
+<section class="scent-finder section-pad reveal" id="scent-finder" data-active-mood="evening">
+  <div class="finder-ambient" aria-hidden="true"></div>
   <div class="finder-head">
     <p class="eyebrow">BESPOKE CURATION</p>
     <h2>Not sure where to begin? <em>Tell us your mood.</em></h2>
     <div class="finder-pills" id="finder-pills" role="tablist">
+      <span class="finder-glider" id="finder-glider" aria-hidden="true"></span>
       <button type="button" class="finder-pill active" data-mood="evening">AFTER MIDNIGHT</button>
       <button type="button" class="finder-pill" data-mood="warmth">WARM EMBRACE</button>
       <button type="button" class="finder-pill" data-mood="romance">VELVET ROMANCE</button>
@@ -76,6 +124,42 @@
     </div>
   </div>
   <div class="finder-result" id="finder-result"></div>
+</section>
+<section class="ritual-section section-pad reveal">
+  <div class="section-heading"><p class="eyebrow">THE ART OF WEARING</p><h2>Layer. <em>Linger.</em> Remember.</h2><p>Pair two small-batch extraits to compose a signature that is unmistakably yours.</p></div>
+  <div class="layering-grid">
+    <article class="layer-card">
+      <div class="layer-tag">EVENING DUO · VELVET SMOKE</div>
+      <h3>Amber Velvet + Oud Nocturne</h3>
+      <p>Start with <b>Oud Nocturne</b> on pulse points for smoky depth, then mist <b>Amber Velvet</b> over collarbones for a molten vanilla-gold halo.</p>
+      <div class="layer-meta"><span>LONGEVITY 12+ HRS</span><span>SILLAGE ENVELOPING</span></div>
+      <div class="layer-actions">
+        <button type="button" class="outline-btn" data-add-duo="amber,oud">ADD DUO TO BAG +</button>
+        <button type="button" class="text-btn" data-product="oud">Explore Oud <span>→</span></button>
+      </div>
+    </article>
+    <article class="layer-card">
+      <div class="layer-tag">TWILIGHT DUO · GOLDEN PETAL</div>
+      <h3>Velvet Dawn + Rose After Hours</h3>
+      <p>Open bright with <b>Velvet Dawn</b>’s yuzu and neroli, anchored by <b>Rose After Hours</b> for a luminous petal trail that deepens after dusk.</p>
+      <div class="layer-meta"><span>LONGEVITY 9–10 HRS</span><span>SILLAGE LUMINOUS</span></div>
+      <div class="layer-actions">
+        <button type="button" class="outline-btn" data-add-duo="velvet,rose">ADD DUO TO BAG +</button>
+        <button type="button" class="text-btn" data-product="rose">Explore Rose <span>→</span></button>
+      </div>
+    </article>
+  </div>
+  <div class="coffret-banner">
+    <div>
+      <p class="eyebrow">GIFTING &amp; DISCOVERY</p>
+      <h3>Every bottle arrives inside a <em>velvet-lined keepsake box.</em></h3>
+      <p>Sealed with our burnished gold MM crest and ready for gifting — or keeping on your vanity.</p>
+    </div>
+    <div class="coffret-actions">
+      <button type="button" class="primary-btn" data-go="collection">CURATE YOUR WARDROBE <span>↗</span></button>
+      <button type="button" class="outline-btn" data-open-welcome>UNLOCK 10% WELCOME GIFT</button>
+    </div>
+  </div>
 </section>
 <section class="accolades section-pad reveal">
   <div class="section-heading"><p class="eyebrow">WHISPERS &amp; IMPRESSIONS</p><h2>Worn &amp; <em>remembered.</em></h2><p>What wearers and editors say after the first spray settles.</p></div>
@@ -93,16 +177,127 @@
 </section>
 <section class="quote-band"><span class="quote-mark">“</span><p class="reveal">Some things are seen.<br><em>The unforgettable are felt.</em></p><span class="quote-credit">THE MERIDIAN PHILOSOPHY</span></section>
 </section>
-<section class="page" id="page-collection" data-view="collection"><div class="page-banner"><p class="eyebrow">THE MERIDIAN WARDROBE</p><h1>Our <em>fragrances.</em></h1><p>Choose the feeling. We'll take care of the memory.</p></div><div class="collection-tools"><div class="filters" id="filters"><button class="filter active" data-filter="all">ALL SCENTS</button><button class="filter" data-filter="warm">WARM & AMBER</button><button class="filter" data-filter="floral">FLORAL</button><button class="filter" data-filter="fresh">FRESH</button></div><select id="sort-select" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div><div class="product-grid collection-grid" id="collection-grid"></div></section>
+<section class="page" id="page-collection" data-view="collection">
+  <div class="page-banner">
+    <p class="eyebrow">THE MERIDIAN WARDROBE</p>
+    <h1>Our <em>fragrances.</em></h1>
+    <p>Filter by olfactory family, mood, longevity, or note to find your signature.</p>
+  </div>
+  <div class="collection-shell">
+    <div class="collection-search-bar">
+      <div class="collection-search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+        <input id="collection-search" type="search" placeholder="Search by scent, note (saffron, oud, rose, vanilla), or mood…">
+        <button type="button" id="collection-search-clear" class="search-clear-btn" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div class="collection-sort-wrap">
+        <select id="sort-select" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+          <option value="intensity">Intensity: Boldest First</option>
+          <option value="az">Name: A to Z</option>
+        </select>
+        <div class="density-toggle" role="group" aria-label="Grid layout">
+          <button type="button" class="density-btn active" data-density="3" title="3-column view">3 COL</button>
+          <button type="button" class="density-btn" data-density="2" title="2-column editorial view">2 COL</button>
+        </div>
+      </div>
+    </div>
+    <div class="collection-tools">
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="all">ALL SCENTS <span data-count="all"></span></button>
+        <button class="filter" data-filter="warm">WARM &amp; AMBER <span data-count="warm"></span></button>
+        <button class="filter" data-filter="floral">FLORAL <span data-count="floral"></span></button>
+        <button class="filter" data-filter="fresh">FRESH <span data-count="fresh"></span></button>
+        <button class="filter" data-filter="woody">WOODY &amp; OUD <span data-count="woody"></span></button>
+      </div>
+      <div class="sub-filters">
+        <select id="filter-occasion" aria-label="Filter by occasion">
+          <option value="all">Occasion: All</option>
+          <option value="evening">Evening &amp; Noir</option>
+          <option value="signature">All-Day Signature</option>
+          <option value="daytime">Daytime &amp; Crisp</option>
+        </select>
+        <select id="filter-intensity" aria-label="Filter by intensity">
+          <option value="all">Longevity: All</option>
+          <option value="bold">Bold Extrait (10+ hrs)</option>
+          <option value="balanced">Balanced (8–10 hrs)</option>
+          <option value="airy">Airy &amp; Light (6–8 hrs)</option>
+        </select>
+        <select id="filter-price" aria-label="Filter by price range">
+          <option value="all">Price: All</option>
+          <option value="under2000">Under ₹2,000</option>
+          <option value="2000-2500">₹2,000 – ₹2,500</option>
+          <option value="above2500">₹2,500 &amp; Above</option>
+        </select>
+      </div>
+    </div>
+    <div class="collection-status-bar" id="collection-status-bar">
+      <span class="collection-count" id="collection-count">Showing all fragrances</span>
+      <div class="active-chips" id="active-filter-chips"></div>
+      <button type="button" class="reset-filters-btn" id="reset-filters-btn" hidden>CLEAR ALL FILTERS</button>
+    </div>
+  </div>
+  <div class="product-grid collection-grid" id="collection-grid"></div>
+</section>
 <section class="page" id="page-product" data-view="product"><div class="product-detail-layout" id="product-detail"></div></section>
-<section class="page" id="page-story" data-view="story"><div class="story-hero"><p class="eyebrow">BEHIND THE BOTTLE</p><h1>Made of <em>moments.</em></h1><p>We believe a fragrance should feel like finding a piece of yourself you didn't know was missing.</p></div><div class="story-columns"><div class="story-art"><div class="story-orb">✺</div><span>MM · EST. WITH INTENTION</span></div><div class="story-copy"><p class="eyebrow">OUR POINT OF VIEW</p><h2>Not louder.<br><em>More unforgettable.</em></h2><p>Meridian Mystics is a celebration of individuality. We compose fragrances around contrast: warmth and freshness, softness and strength, familiarity and discovery.</p><p>Every blend is designed to become part of your own ritual — the final detail before a first impression, and the quiet trace that remains after.</p><div class="story-values"><div><b>01</b><span>THOUGHTFUL BLENDS</span></div><div><b>02</b><span>EXPRESSIVE NOTES</span></div><div><b>03</b><span>EVERYDAY RITUALS</span></div></div></div></div><div class="notes-section"><p class="eyebrow">THE LANGUAGE OF SCENT</p><h2>Three layers. <em>One story.</em></h2><div class="notes-grid"><article><span>TOP NOTES</span><h3>The first hello.</h3><p>Bright, sparkling notes that introduce the fragrance.</p></article><article><span>HEART NOTES</span><h3>The unfolding.</h3><p>The character of the scent, revealed as it settles.</p></article><article><span>BASE NOTES</span><h3>The lasting memory.</h3><p>Warm, deep notes that linger beautifully on skin.</p></article></div></div>
+<section class="page" id="page-story" data-view="story">
+  <div class="story-hero"><p class="eyebrow">BEHIND THE BOTTLE</p><h1>Made of <em>moments.</em></h1><p>We believe a fragrance should feel like finding a piece of yourself you didn't know was missing.</p></div>
+  <div class="story-metrics">
+    <div><b>42 DAYS</b><span>SMALL-BATCH MACERATION</span></div>
+    <div><b>22%</b><span>EXTRAIT CONCENTRATION</span></div>
+    <div><b>18+</b><span>BOTANICAL ORIGINS</span></div>
+    <div><b>250</b><span>NUMBERED BOTTLES / POUR</span></div>
+  </div>
+  <div class="story-columns"><div class="story-art"><div class="story-orb">✺</div><span>MM · EST. WITH INTENTION</span></div><div class="story-copy"><p class="eyebrow">OUR POINT OF VIEW</p><h2>Not louder.<br><em>More unforgettable.</em></h2><p>Meridian Mystics is a celebration of individuality. We compose fragrances around contrast: warmth and freshness, softness and strength, familiarity and discovery.</p><p>Every blend is designed to become part of your own ritual — the final detail before a first impression, and the quiet trace that remains after.</p><div class="story-values"><div><b>01</b><span>THOUGHTFUL BLENDS</span></div><div><b>02</b><span>EXPRESSIVE NOTES</span></div><div><b>03</b><span>EVERYDAY RITUALS</span></div></div></div></div>
+  <div class="chronicle-section">
+    <div class="section-heading"><p class="eyebrow">THE ATELIER CHRONICLE</p><h2>From harvest to <em>keepsake.</em></h2><p>Four deliberate stages behind every bottle that leaves our studio.</p></div>
+    <div class="chronicle-tabs" id="chronicle-tabs" role="tablist">
+      <button type="button" class="chronicle-tab active" data-chapter="0">01 · THE IDEA</button>
+      <button type="button" class="chronicle-tab" data-chapter="1">02 · SOURCING</button>
+      <button type="button" class="chronicle-tab" data-chapter="2">03 · MACERATION</button>
+      <button type="button" class="chronicle-tab" data-chapter="3">04 · THE SEAL</button>
+    </div>
+    <div class="chronicle-panel" id="chronicle-panel"></div>
+  </div>
+  <div class="notes-section"><p class="eyebrow">THE LANGUAGE OF SCENT</p><h2>Three layers. <em>One story.</em></h2><div class="notes-grid"><article><span>TOP NOTES</span><h3>The first hello.</h3><p>Bright, sparkling notes that introduce the fragrance.</p></article><article><span>HEART NOTES</span><h3>The unfolding.</h3><p>The character of the scent, revealed as it settles.</p></article><article><span>BASE NOTES</span><h3>The lasting memory.</h3><p>Warm, deep notes that linger beautifully on skin.</p></article></div></div>
+  <div class="ingredients-section">
+    <div class="section-heading"><p class="eyebrow">BOTANICAL PALETTE</p><h2>Rare origins, <em>honest craft.</em></h2><p>We work directly with heritage distillers and harvests chosen for character, not volume.</p></div>
+    <div class="ingredients-grid">
+      <article class="ingredient-card"><small>PAMPORE, KASHMIR</small><h3>Crimson Saffron</h3><p>Hand-harvested stigmas lending a warm, leathery spice and luminous golden opening.</p><button type="button" class="mini-link-btn" data-product="noir">TASTED IN NOIR ÉDITION ↗</button></article>
+      <article class="ingredient-card"><small>KANNAUJ, INDIA</small><h3>Damask Rose</h3><p>Picked at dawn and hydro-distilled in copper stills for dark, velvety petal richness.</p><button type="button" class="mini-link-btn" data-product="rose">FEATURED IN ROSE AFTER HOURS ↗</button></article>
+      <article class="ingredient-card"><small>ASSAM VALLEY</small><h3>Aged Agarwood</h3><p>Resinous heartwood aged in dark glass for deep, meditative smoke and unmistakable trail.</p><button type="button" class="mini-link-btn" data-product="oud">FEATURED IN OUD NOCTURNE ↗</button></article>
+      <article class="ingredient-card"><small>SAVA, MADAGASCAR</small><h3>Bourbon Vanilla</h3><p>Sun-cured pods imparting creamy warmth without cloying sweetness.</p><button type="button" class="mini-link-btn" data-product="amber">FEATURED IN AMBER VELVET ↗</button></article>
+      <article class="ingredient-card"><small>REGGIO CALABRIA</small><h3>Cold-Pressed Bergamot</h3><p>Crisp citrus peel oil that lifts heavy woods and awakens daytime extraits.</p><button type="button" class="mini-link-btn" data-product="neroli">FEATURED IN NEROLI MERIDIAN ↗</button></article>
+      <article class="ingredient-card"><small>NABEUL, TUNISIA</small><h3>Bitter Orange Neroli</h3><p>Delicate white-blossom distillate that feels like fresh linen warmed by morning sun.</p><button type="button" class="mini-link-btn" data-product="velvet">FEATURED IN VELVET DAWN ↗</button></article>
+    </div>
+  </div>
+  <div class="atelier-service-section">
+    <div class="section-heading"><p class="eyebrow">HOW WE SERVE YOU</p><h2>Every detail, <em>considered.</em></h2></div>
+    <div class="service-grid">
+      <article class="service-card"><span>01</span><h3>Velvet Keepsake Box</h3><p>Every flacon arrives nestled inside custom burgundy velvet, ribbon-tied and sealed with our gold MM crest.</p></article>
+      <article class="service-card"><span>02</span><h3>7-Day Discovery Guarantee</h3><p>Wear your fragrance across mornings and evenings. Not your signature? Reach out within 7 days for an effortless exchange.</p></article>
+      <article class="service-card"><span>03</span><h3>Personal Scent Curation</h3><p>Unsure which accord suits your climate or occasion? Message our studio for complimentary layering recommendations.</p></article>
+      <article class="service-card"><span>04</span><h3>IFRA-Clean Formulations</h3><p>100% cruelty-free, paraben-free, phthalate-free, and compounded with skin-friendly fixatives for daily wear.</p></article>
+    </div>
+    <div class="story-cta-strip">
+      <div><h3>Ready to meet your signature?</h3><p>Explore all nine small-batch fragrances or write to our fragrance concierges.</p></div>
+      <div class="story-cta-btns">
+        <button type="button" class="primary-btn" data-go="collection">EXPLORE THE COLLECTION <span>↗</span></button>
+        <button type="button" class="outline-btn" data-go="contact">CONSULT OUR ATELIER</button>
+      </div>
+    </div>
+  </div>
 <div class="faq-section">
   <p class="eyebrow">GOOD TO KNOW</p>
   <h2>Questions, <em>answered.</em></h2>
   <div class="faq-list" id="faq-list">
     <div class="faq-item open"><button type="button" class="faq-q">How long do Meridian Mystics fragrances last?<span>+</span></button><div class="faq-a">Each bottle is blended at 20–22% Eau de Parfum concentration using fine fixatives, giving 8 to 10+ hours on skin and even longer on fabric.</div></div>
+    <div class="faq-item"><button type="button" class="faq-q">Can I layer two Meridian Mystics scents together?<span>+</span></button><div class="faq-a">Yes — our extraits are designed to layer seamlessly. Apply deeper woody or amber blends first on pulse points, then mist a floral or citrus scent lightly over collarbones.</div></div>
     <div class="faq-item"><button type="button" class="faq-q">Can I use NEWYEAR20 or WELCOME10 at checkout?<span>+</span></button><div class="faq-a">Yes — tap the New Year Sale banner for 20% off with <code>NEWYEAR20</code>, or sign up to unlock 10% off your first order with <code>WELCOME10</code> directly in your bag or at checkout.</div></div>
     <div class="faq-item"><button type="button" class="faq-q">How are orders packaged and dispatched?<span>+</span></button><div class="faq-a">Every order is nestled inside a velvet-lined keepsake box, ribbon-tied, and sealed with our gold MM crest before priority dispatch across India.</div></div>
+    <div class="faq-item"><button type="button" class="faq-q">What bottle sizes do you offer?<span>+</span></button><div class="faq-a">Every signature fragrance is available in 30 ml travel flacons, 50 ml signature bottles, and 100 ml collector editions on each product page.</div></div>
     <div class="faq-item"><button type="button" class="faq-q">Are your scents cruelty-free and skin-safe?<span>+</span></button><div class="faq-a">Every Meridian Mystics formula is 100% cruelty-free, paraben-free, and IFRA-compliant for daily wear.</div></div>
   </div>
 </div>
