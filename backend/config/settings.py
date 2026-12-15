@@ -29,6 +29,7 @@ def _env_list(name: str, default: list[str]) -> list[str]:
 
 DEBUG = _env_bool("DJANGO_DEBUG", default=False)
 RUNNING_TESTS = "test" in sys.argv
+ON_VERCEL = bool(os.getenv("VERCEL"))
 OFFLINE_MGMT_CMD = any(cmd in sys.argv for cmd in ("test", "makemigrations", "check"))
 
 _raw_secret = os.getenv("DJANGO_SECRET_KEY", "").strip()
@@ -107,14 +108,19 @@ _mysql_unconfigured = (
 )
 
 if _mysql_unconfigured:
-    if not DEBUG and not RUNNING_TESTS:
+    if not DEBUG and not RUNNING_TESTS and not ON_VERCEL:
         raise ImproperlyConfigured(
             "MySQL credentials (DB_NAME, DB_USER, DB_PASSWORD) must be configured in .env when DJANGO_DEBUG=False."
         )
+    _sqlite_name = (
+        ":memory:"
+        if RUNNING_TESTS
+        else ("/tmp/mm_vercel_dev.sqlite3" if ON_VERCEL else BASE_DIR / "db.sqlite3")
+    )
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": ":memory:" if RUNNING_TESTS else BASE_DIR / "db.sqlite3",
+            "NAME": _sqlite_name,
         }
     }
 else:
@@ -203,7 +209,7 @@ SIMPLE_JWT = {
 
 JWT_REFRESH_COOKIE_NAME = os.getenv("JWT_REFRESH_COOKIE_NAME", "mm_refresh_token").strip() or "mm_refresh_token"
 JWT_REFRESH_COOKIE_SAMESITE = os.getenv("JWT_REFRESH_COOKIE_SAMESITE", "Lax").strip() or "Lax"
-JWT_REFRESH_COOKIE_SECURE = not DEBUG
+JWT_REFRESH_COOKIE_SECURE = (not DEBUG) or ON_VERCEL
 JWT_REFRESH_COOKIE_PATH = "/api/auth/"
 
 # CORS & CSRF
