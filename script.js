@@ -1326,6 +1326,43 @@ function replayIntro(){
  window.scrollTo({top:0,behavior:'instant'});
  startIntroSequence(true);
 }
+const LEGAL_DOCS={
+ privacy:{title:'Privacy Policy',html:'<h3>1. Information We Collect</h3><p>When you sign in with Google or create an account, Meridian Mystics collects only your name, email address, Google subject identifier (<code>sub</code>), and optional profile picture URL.</p><h3>2. How We Use Your Data</h3><p>Your information is used strictly to authenticate your session, save your fragrance wishlist, and process your orders. We never sell or share your personal data with third-party advertisers.</p><h3>3. Security &amp; Tokens</h3><p>Authentication sessions use short-lived JWT access tokens in memory and <code>HttpOnly</code> refresh cookies with rotation and revocation on sign-out.</p><h3>4. Contact</h3><p>For data deletion or privacy requests, write to <b>hello@meridianmystics.com</b>.</p>'},
+ terms:{title:'Terms of Service',html:'<h3>1. Small-Batch Craft</h3><p>All fragrances are compounded in small batches. Orders are subject to availability.</p><h3>2. Pricing &amp; Promotions</h3><p>Prices are listed in INR (₹). Promotional codes such as <code>NEWYEAR20</code> and <code>WELCOME10</code> are validated server-side at checkout.</p><h3>3. Account Responsibility</h3><p>You are responsible for maintaining the confidentiality of your account credentials and reporting any unauthorized use.</p>'},
+ shipping:{title:'Shipping & Returns',html:'<h3>1. Complimentary Shipping</h3><p>Orders above ₹1,499 qualify for complimentary priority shipping across India. Orders under ₹1,499 carry a flat ₹99 shipping fee.</p><h3>2. Keepsake Packaging</h3><p>Every flacon is packed in a velvet-lined keepsake box and sealed with our gold MM crest before dispatch.</p><h3>3. 7-Day Discovery Guarantee</h3><p>If your fragrance is not your signature, contact <b>hello@meridianmystics.com</b> within 7 days of delivery for an effortless exchange.</p>'}
+};
+const QUIZ_STEPS=[
+ {q:'When will you wear this scent most?',key:'occasion',opts:[{val:'evening',label:'After Midnight & Evenings',sub:'Dinners, celebrations, velvet hours'},{val:'daytime',label:'First Light & Everyday',sub:'Mornings, work, sunlit errands'},{val:'signature',label:'All-Day Signature',sub:'Seamless from noon into dusk'}]},
+ {q:'Which atmosphere draws you in?',key:'family',opts:[{val:'warm',label:'Warm Amber & Spice',sub:'Saffron, honeyed resin, vanilla'},{val:'floral',label:'Velvet Florals',sub:'Damask rose, night jasmine, peony'},{val:'fresh',label:'Crisp Citrus & Sea Air',sub:'Yuzu, bergamot, neroli'},{val:'woody',label:'Smoked Woods & Oud',sub:'Agarwood, atlas cedar, vetiver'}]},
+ {q:'How bold should your trail feel?',key:'intensityBand',opts:[{val:'bold',label:'Enveloping Extrait (10+ hrs)',sub:'Rich projection that lingers on coats'},{val:'balanced',label:'Balanced & Magnetic (8–10 hrs)',sub:'Noticeable within arm’s reach'},{val:'airy',label:'Intimate & Airy (6–8 hrs)',sub:'Close to skin, effortless freshness'}]}
+];
+let quizAnswers={},quizStepIdx=0;
+function renderQuizStep(){
+ const stage=$('#quiz-stage'),bar=$('#quiz-progress-fill');
+ if(!stage)return;
+ if(quizStepIdx<QUIZ_STEPS.length){
+  const s=QUIZ_STEPS[quizStepIdx];
+  if(bar)bar.style.width=((quizStepIdx+1)/QUIZ_STEPS.length*100)+'%';
+  stage.innerHTML=`<h3 class="quiz-q">${quizStepIdx+1}. ${s.q}</h3><div class="quiz-options">${s.opts.map(o=>`<button type="button" class="quiz-option" data-quiz-pick="${o.val}"><span><b>${o.label}</b><small>${o.sub}</small></span><span>→</span></button>`).join('')}</div>`;
+  return;
+ }
+ if(bar)bar.style.width='100%';
+ const scored=products.filter(p=>p.id!=='coffret').map(p=>{
+  let score=0;
+  if(p.family===quizAnswers.family)score+=50;
+  if(p.occasion===quizAnswers.occasion)score+=30;
+  if(p.intensityBand===quizAnswers.intensityBand)score+=20;
+  return {p,score};
+ }).sort((a,b)=>b.score-a.score);
+ const best=scored[0]?.p||products[0];
+ const matchPct=Math.max(82,Math.min(99,70+Math.round((scored[0]?.score||50)*0.29)));
+ stage.innerHTML=`<div class="quiz-result">${bottle(best.tone)}<div><p class="eyebrow">${matchPct}% OLFACTORY MATCH</p><h3>${best.name}</h3><p style="font-size:12px;color:#cbb5ae;line-height:1.8">${best.desc}</p><p style="font-size:10px;color:var(--gold);margin-bottom:18px">${best.notes} · ${best.longevity}</p><div class="finder-actions"><button type="button" class="primary-btn" data-add="${best.id}">ADD TO BAG — ${money(best.price)} <span>+</span></button><button type="button" class="outline-btn" data-product="${best.id}" data-close-quiz>DISCOVER ↗</button></div></div></div>`;
+}
+function openScentQuiz(){
+ quizAnswers={};quizStepIdx=0;
+ renderQuizStep();
+ $('#scent-quiz-modal')?.classList.add('open');
+}
 // Global interactions
 document.addEventListener('click',e=>{
  const applyCode=e.target.closest('[data-apply-code]');if(applyCode){applyPromoCode(applyCode.dataset.applyCode);return}
@@ -1359,44 +1396,7 @@ document.addEventListener('click',e=>{
  const wish=e.target.closest('[data-wish]');if(wish){toggleWish(wish.dataset.wish);return}
  const qty=e.target.closest('[data-qty]');if(qty){const sz=qty.dataset.size||'50 ml';const row=cart.find(x=>x.id===qty.dataset.qty&&(x.size||'50 ml')===sz);if(row){row.qty+=Number(qty.dataset.delta);if(row.qty<=0)cart=cart.filter(x=>x!==row);persist();}return}
  const rem=e.target.closest('[data-remove]');if(rem){const sz=rem.dataset.size||'50 ml';cart=cart.filter(x=>!(x.id===rem.dataset.remove&&(x.size||'50 ml')===sz));persist();return}
- const LEGAL_DOCS={
- privacy:{title:'Privacy Policy',html:'<h3>1. Information We Collect</h3><p>When you sign in with Google or create an account, Meridian Mystics collects only your name, email address, Google subject identifier (<code>sub</code>), and optional profile picture URL.</p><h3>2. How We Use Your Data</h3><p>Your information is used strictly to authenticate your session, save your fragrance wishlist, and process your orders. We never sell or share your personal data with third-party advertisers.</p><h3>3. Security &amp; Tokens</h3><p>Authentication sessions use short-lived JWT access tokens in memory and <code>HttpOnly</code> refresh cookies with rotation and revocation on sign-out.</p><h3>4. Contact</h3><p>For data deletion or privacy requests, write to <b>hello@meridianmystics.com</b>.</p>'},
- terms:{title:'Terms of Service',html:'<h3>1. Small-Batch Craft</h3><p>All fragrances are compounded in small batches. Orders are subject to availability.</p><h3>2. Pricing &amp; Promotions</h3><p>Prices are listed in INR (₹). Promotional codes such as <code>NEWYEAR20</code> and <code>WELCOME10</code> are validated server-side at checkout.</p><h3>3. Account Responsibility</h3><p>You are responsible for maintaining the confidentiality of your account credentials and reporting any unauthorized use.</p>'},
- shipping:{title:'Shipping & Returns',html:'<h3>1. Complimentary Shipping</h3><p>Orders above ₹1,499 qualify for complimentary priority shipping across India. Orders under ₹1,499 carry a flat ₹99 shipping fee.</p><h3>2. Keepsake Packaging</h3><p>Every flacon is packed in a velvet-lined keepsake box and sealed with our gold MM crest before dispatch.</p><h3>3. 7-Day Discovery Guarantee</h3><p>If your fragrance is not your signature, contact <b>hello@meridianmystics.com</b> within 7 days of delivery for an effortless exchange.</p>'}
-};
 const legalBtn=e.target.closest('[data-legal]');if(legalBtn){const doc=LEGAL_DOCS[legalBtn.dataset.legal];if(doc){$('#legal-title').textContent=doc.title;$('#legal-body').innerHTML=doc.html;$('#legal-modal')?.classList.add('open');}return}
-const QUIZ_STEPS=[
- {q:'When will you wear this scent most?',key:'occasion',opts:[{val:'evening',label:'After Midnight & Evenings',sub:'Dinners, celebrations, velvet hours'},{val:'daytime',label:'First Light & Everyday',sub:'Mornings, work, sunlit errands'},{val:'signature',label:'All-Day Signature',sub:'Seamless from noon into dusk'}]},
- {q:'Which atmosphere draws you in?',key:'family',opts:[{val:'warm',label:'Warm Amber & Spice',sub:'Saffron, honeyed resin, vanilla'},{val:'floral',label:'Velvet Florals',sub:'Damask rose, night jasmine, peony'},{val:'fresh',label:'Crisp Citrus & Sea Air',sub:'Yuzu, bergamot, neroli'},{val:'woody',label:'Smoked Woods & Oud',sub:'Agarwood, atlas cedar, vetiver'}]},
- {q:'How bold should your trail feel?',key:'intensityBand',opts:[{val:'bold',label:'Enveloping Extrait (10+ hrs)',sub:'Rich projection that lingers on coats'},{val:'balanced',label:'Balanced & Magnetic (8–10 hrs)',sub:'Noticeable within arm’s reach'},{val:'airy',label:'Intimate & Airy (6–8 hrs)',sub:'Close to skin, effortless freshness'}]}
-];
-let quizAnswers={},quizStepIdx=0;
-function renderQuizStep(){
- const stage=$('#quiz-stage'),bar=$('#quiz-progress-fill');
- if(!stage)return;
- if(quizStepIdx<QUIZ_STEPS.length){
-  const s=QUIZ_STEPS[quizStepIdx];
-  if(bar)bar.style.width=((quizStepIdx+1)/QUIZ_STEPS.length*100)+'%';
-  stage.innerHTML=`<h3 class="quiz-q">${quizStepIdx+1}. ${s.q}</h3><div class="quiz-options">${s.opts.map(o=>`<button type="button" class="quiz-option" data-quiz-pick="${o.val}"><span><b>${o.label}</b><small>${o.sub}</small></span><span>→</span></button>`).join('')}</div>`;
-  return;
- }
- if(bar)bar.style.width='100%';
- const scored=products.filter(p=>p.id!=='coffret').map(p=>{
-  let score=0;
-  if(p.family===quizAnswers.family)score+=50;
-  if(p.occasion===quizAnswers.occasion)score+=30;
-  if(p.intensityBand===quizAnswers.intensityBand)score+=20;
-  return {p,score};
- }).sort((a,b)=>b.score-a.score);
- const best=scored[0]?.p||products[0];
- const matchPct=Math.max(82,Math.min(99,70+Math.round((scored[0]?.score||50)*0.29)));
- stage.innerHTML=`<div class="quiz-result">${bottle(best.tone)}<div><p class="eyebrow">${matchPct}% OLFACTORY MATCH</p><h3>${best.name}</h3><p style="font-size:12px;color:#cbb5ae;line-height:1.8">${best.desc}</p><p style="font-size:10px;color:var(--gold);margin-bottom:18px">${best.notes} · ${best.longevity}</p><div class="finder-actions"><button type="button" class="primary-btn" data-add="${best.id}">ADD TO BAG — ${money(best.price)} <span>+</span></button><button type="button" class="outline-btn" data-product="${best.id}" data-close-quiz>DISCOVER ↗</button></div></div></div>`;
-}
-function openScentQuiz(){
- quizAnswers={};quizStepIdx=0;
- renderQuizStep();
- $('#scent-quiz-modal')?.classList.add('open');
-}
 const quizPick=e.target.closest('[data-quiz-pick]');if(quizPick){const st=QUIZ_STEPS[quizStepIdx];if(st){quizAnswers[st.key]=quizPick.dataset.quizPick;quizStepIdx++;renderQuizStep();}return}
 if(e.target.closest('[data-close-quiz]')){$('#scent-quiz-modal')?.classList.remove('open');if(!e.target.closest('[data-product]'))return}
 if(e.target.closest('[data-close-legal]')){$('#legal-modal')?.classList.remove('open');return}
