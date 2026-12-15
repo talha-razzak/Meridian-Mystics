@@ -1,0 +1,30 @@
+"""Root URL configuration for Meridian Mystics."""
+from django.conf import settings
+from django.contrib import admin
+from django.http import FileResponse, Http404
+from django.urls import include, path
+
+
+def serve_frontend_asset(request, filename: str):
+    allowed = {
+        "index.html": "text/html; charset=utf-8",
+        "styles.css": "text/css; charset=utf-8",
+        "script.js": "application/javascript; charset=utf-8",
+    }
+    content_type = allowed.get(filename)
+    if not content_type:
+        raise Http404("Not found")
+    file_path = settings.PROJECT_ROOT / filename
+    if not file_path.exists():
+        raise Http404("Not found")
+    return FileResponse(open(file_path, "rb"), content_type=content_type)
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include("accounts.urls")),
+    path("", serve_frontend_asset, {"filename": "index.html"}, name="frontend-home"),
+    path("index.html", serve_frontend_asset, {"filename": "index.html"}),
+    path("styles.css", serve_frontend_asset, {"filename": "styles.css"}),
+    path("script.js", serve_frontend_asset, {"filename": "script.js"}),
+]

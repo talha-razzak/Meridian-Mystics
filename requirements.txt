@@ -1,0 +1,9 @@
+Django==6.1.4
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+google-auth==2.63.6
+requests==2.34.2
+django-cors-headers==4.9.0
+python-dotenv==1.2.4
+PyMySQL==1.1.1
+cryptography>=41.0.5

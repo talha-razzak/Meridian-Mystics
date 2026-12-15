@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#310006"><meta name="description" content="Meridian Mystics — fragrances that leave a beautiful trace."><title>Meridian Mystics — Scent, made unforgettable</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://accounts.google.com/gsi/client" async defer></script><script src="script.js" defer></script>
 </head>
 <body>
 <div class="intro" id="intro" aria-label="Meridian Mystics opening animation">
@@ -310,7 +310,28 @@
     <p id="login-subtitle">Sign in for faster checkout, saved favourites and order keepsakes.</p>
   </div>
   <div class="login-layout" id="login-guest-view">
-    <div class="login-card">
+    <div class="login-card google-auth-card">
+      <p class="eyebrow">GOOGLE IDENTITY SERVICES</p>
+      <h2>Sign in with <em>Google.</em></h2>
+      <p class="google-auth-copy">Authenticate securely with your Google account. Your verified profile is stored in MySQL and protected by short-lived JWT access tokens.</p>
+      <div class="google-btn-stage" id="google-btn-stage">
+        <div id="google-signin-btn" class="google-signin-slot"></div>
+        <div id="google-auth-loading" class="google-auth-loading" hidden>
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <span>VERIFYING WITH MERIDIAN…</span>
+        </div>
+      </div>
+      <div id="google-config-notice" class="google-config-notice" hidden>
+        <b>Google Sign-In setup needed</b>
+        <small>Add your <code>GOOGLE_CLIENT_ID</code> to <code>.env</code> and reload the page to activate the live Google button. See <code>AUTH.md</code> for step-by-step instructions.</small>
+      </div>
+      <p class="form-note" id="google-auth-feedback" role="status" aria-live="polite"></p>
+      <div class="google-trust-badges">
+        <span>✓ OAuth 2.0 ID Token Verified</span>
+        <span>✓ HttpOnly Refresh Cookie</span>
+        <span>✓ Sub-Anchored Identity</span>
+      </div>
+      <div class="auth-divider"><span>OR USE EMAIL</span></div>
       <div class="auth-tabs" role="tablist">
         <button class="auth-tab active" type="button" data-auth-tab="signin">SIGN IN</button>
         <button class="auth-tab" type="button" data-auth-tab="register">CREATE ACCOUNT</button>
@@ -323,10 +344,6 @@
             <button type="button" class="pw-toggle" data-toggle-pw>SHOW</button>
           </div>
         </label>
-        <div class="auth-row">
-          <label class="remember-check"><input type="checkbox" name="remember" checked><span>Keep me signed in</span></label>
-          <button type="button" class="forgot-btn" id="forgot-pw-btn">Forgot password?</button>
-        </div>
         <button class="primary-btn auth-submit" type="submit">SIGN IN TO MERIDIAN <span>↗</span></button>
         <p class="form-note" id="signin-feedback"></p>
       </form>
@@ -341,9 +358,10 @@
         </label>
         <label>Signature scent mood
           <select name="mood">
-            <option value="Warm & Amber">Warm & Amber</option>
+            <option value="Warm & Amber">Warm &amp; Amber</option>
             <option value="Floral">Floral</option>
             <option value="Fresh">Fresh</option>
+            <option value="Woody & Oud">Woody &amp; Oud</option>
           </select>
         </label>
         <button class="primary-btn auth-submit" type="submit">CREATE MY ACCOUNT <span>↗</span></button>
@@ -354,19 +372,31 @@
       <p class="eyebrow">MEMBER PRIVILEGES</p>
       <h2>Designed to <em>remember you.</em></h2>
       <div class="perk-list">
-        <div><b>01</b><div><h3>Effortless checkout</h3><p>Your name and email pre-fill automatically when placing an order.</p></div></div>
+        <div><b>01</b><div><h3>Effortless checkout</h3><p>Your verified name and email pre-fill automatically when placing an order.</p></div></div>
         <div><b>02</b><div><h3>Keepsake archive</h3><p>Revisit every fragrance order and watch your parcel dispatch anytime.</p></div></div>
-        <div><b>03</b><div><h3>Curated wishlist</h3><p>Save your favourite notes and return to them across visits.</p></div></div>
+        <div><b>03</b><div><h3>Protected JWT session</h3><p>Refresh tokens stay inside HttpOnly cookies with rotation and instant logout revocation.</p></div></div>
       </div>
-      <p class="secure-note">Demo authentication stores your profile locally in this browser only.</p>
+      <p class="secure-note">Protected by Google Identity Services, Django REST Framework, and Simple JWT.</p>
     </aside>
   </div>
   <div class="account-dashboard" id="login-member-view" hidden>
     <div class="account-summary">
-      <div>
-        <p class="eyebrow">SIGNED IN MEMBER</p>
-        <h2 id="member-greeting">Welcome back.</h2>
-        <p class="muted" id="member-meta"></p>
+      <div class="member-identity">
+        <img id="member-avatar" class="member-avatar" alt="" hidden referrerpolicy="no-referrer">
+        <div>
+          <p class="eyebrow">SIGNED IN VIA GOOGLE</p>
+          <h2 id="member-greeting">Welcome back.</h2>
+          <p class="muted" id="member-meta"></p>
+          <div class="member-mood-row">
+            <label for="member-mood-select">SIGNATURE MOOD</label>
+            <select id="member-mood-select">
+              <option value="Warm & Amber">Warm &amp; Amber</option>
+              <option value="Floral">Floral</option>
+              <option value="Fresh">Fresh</option>
+              <option value="Woody & Oud">Woody &amp; Oud</option>
+            </select>
+          </div>
+        </div>
       </div>
       <div class="account-actions">
         <button class="outline-btn" data-go="collection">EXPLORE SCENTS ↗</button>
@@ -476,6 +506,11 @@
       <button class="primary-btn" type="submit">CLAIM MY 10% OFF <span>↗</span></button>
       <p class="form-note" id="welcome-feedback"></p>
     </form>
+    <div class="auth-divider"><span>OR CONTINUE WITH</span></div>
+    <div class="welcome-google-actions">
+      <div id="welcome-google-btn" class="google-signin-slot"></div>
+      <button class="outline-btn" type="button" id="welcome-go-login" hidden>SIGN IN WITH GOOGLE <span>↗</span></button>
+    </div>
     <button type="button" class="welcome-dismiss" data-close-welcome>No thanks, continue exploring</button>
   </div>
 </div>
