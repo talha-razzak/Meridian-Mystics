@@ -146,6 +146,56 @@ body.scrolled .cart-popup{top:88px}
 .legal-card h2{font:400 32px var(--serif);margin:0 0 16px}
 .legal-body{font-size:12px;line-height:1.85;color:#cbb5ae;display:grid;gap:12px}
 .legal-body h3{font:500 16px var(--serif);color:var(--gold);margin:8px 0 0}
+/* Glass Refraction & Coffret Tone */
+.mini-bottle.coffret .mini-body{background:linear-gradient(90deg,#2b060d,#9d4e1f 18%,#3a0710 52%,#b5682a 90%,#1f0206)}
+.product-visual.coffret{background:radial-gradient(ellipse at 50% 45%,#9f5020,#471012 56%,#1f0006)}
+.mini-body::before{content:'';position:absolute;left:12px;top:0;width:5px;height:100%;background:linear-gradient(transparent,rgba(255,244,218,.26),transparent);filter:blur(2px);pointer-events:none}
+/* Dry-Down Timeline & Verified Reviews */
+.drydown-timeline{margin:20px 0;padding:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.drydown-head{display:flex;justify-content:space-between;align-items:center;font-size:8px;letter-spacing:2px;color:var(--gold);margin-bottom:14px}
+.drydown-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.drydown-step{padding:12px;border-top:2px solid rgba(233,199,139,.4);background:rgba(24,0,4,.55)}
+.drydown-step small{display:block;font-size:7px;letter-spacing:1.8px;color:var(--gold);margin-bottom:5px}
+.drydown-step b{display:block;font:500 14px var(--serif);margin-bottom:4px}
+.drydown-step span{font-size:10px;color:#bfa6a0;line-height:1.5;display:block}
+.reviews-section{grid-column:1/-1;margin-top:46px;padding-top:46px;border-top:1px solid var(--line)}
+.reviews-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.reviews-head h2{font:400 clamp(26px,3vw,36px) var(--serif);margin:0}
+.reviews-head h2 em{color:#e6b6a1;font-weight:400}
+.reviews-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:start}
+.reviews-list{display:grid;gap:12px}
+.review-item{padding:18px;border:1px solid var(--line);background:#200005}
+.review-item-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--gold);margin-bottom:6px}
+.review-item p{font-size:12px;line-height:1.75;color:#dfd0ca;margin:0 0 8px}
+.review-item small{font-size:9px;letter-spacing:1.2px;color:#a88f89}
+.review-form-card{padding:22px;border:1px solid var(--line);background:#220006;display:grid;gap:12px}
+.review-form-card h3{font:400 20px var(--serif);margin:0}
+.review-form-card select,.review-form-card textarea{background:#150003;border:1px solid rgba(255,255,255,.2);padding:10px 12px;color:#fff;font-size:11px;outline:0}
+.review-form-card select:focus,.review-form-card textarea:focus{border-color:var(--gold)}
+/* Quiz & Order Track & Gift Note */
+.quiz-trigger-wrap{margin-top:14px}
+.quiz-card{max-width:580px;padding:34px}
+.quiz-card h2{font:400 32px var(--serif);margin:0 0 14px}
+.quiz-card h2 em{color:#e6b6a1;font-weight:400}
+.quiz-progress{height:3px;background:rgba(255,222,207,.14);margin-bottom:24px;overflow:hidden}
+.quiz-progress i{display:block;height:100%;width:33%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .35s ease}
+.quiz-q{font:400 22px var(--serif);margin:0 0 18px}
+.quiz-options{display:grid;gap:10px}
+.quiz-option{text-align:left;padding:15px 18px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#f3e5df;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:border-color .25s,background .25s,transform .25s}
+.quiz-option:hover{border-color:var(--gold);background:rgba(233,199,139,.08);transform:translateX(4px)}
+.quiz-option small{display:block;font-size:10px;color:#b89e98;margin-top:3px}
+.quiz-result{display:grid;grid-template-columns:.75fr 1.25fr;gap:22px;align-items:center}
+.quiz-result .product-visual{height:220px}
+.track-order-card{margin-top:34px;padding:24px;border:1px solid var(--line);background:#210006}
+.track-order-card h3{font:400 24px var(--serif);margin:0 0 14px}
+.track-order-card h3 em{color:#e6b6a1;font-weight:400}
+.track-order-form{display:grid;gap:10px}
+.track-order-form input{background:#160004;border:1px solid rgba(255,255,255,.2);padding:12px;color:#fff;font-size:11px;outline:0}
+.track-order-form input:focus{border-color:var(--gold)}
+.track-order-result{margin-top:12px;font-size:11px;line-height:1.7;color:#d8c4bd}
+.field-grid textarea{background:#170004;border:1px solid #ffffff24;padding:12px 14px;color:#fff;outline:0;resize:vertical}
+.field-grid textarea:focus{border-color:#d7ad72}
+@media(max-width:700px){.drydown-steps,.reviews-layout,.quiz-result{grid-template-columns:1fr}}
 .account-actions{display:flex;gap:12px;flex-wrap:wrap}
 .signout-btn{border-color:#ff6a7266;color:#f4c0c2}
 .member-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}

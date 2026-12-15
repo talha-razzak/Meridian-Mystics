@@ -79,3 +79,51 @@ class StoreApiTests(APITestCase):
         n2 = c.post("/api/store/newsletter/", {"email": "RIYA@example.com"}, format="json")
         self.assertEqual(n2.status_code, status.HTTP_200_OK)
         self.assertEqual(NewsletterSubscriber.objects.count(), 1)
+
+    def test_coffret_gift_note_order_tracking_and_reviews(self):
+        c_a = APIClient()
+        c_a.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_a}")
+
+        # Coffret + Gift Note order
+        res = c_a.post(
+            "/api/store/orders/",
+            {
+                "name": "User A",
+                "email": "a@example.com",
+                "phone": "9876543210",
+                "address": "12 Marine Drive",
+                "city": "Mumbai",
+                "state": "Maharashtra",
+                "pincode": "400001",
+                "payment": "UPI",
+                "gift_note": "Happy Birthday!",
+                "items": [{"id": "coffret", "size": "2 ml × 5", "qty": 1}],
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data["details"]["gift_note"], "Happy Birthday!")
+        self.assertTrue(res.data["tracking_code"].startswith("IND-"))
+        order_ref = res.data["order"]
+
+        # Track requires matching email
+        bad_track = APIClient().get(f"/api/store/orders/track/?ref={order_ref}&email=wrong@example.com")
+        self.assertEqual(bad_track.status_code, status.HTTP_404_NOT_FOUND)
+        ok_track = APIClient().get(f"/api/store/orders/track/?ref={order_ref}&email=a@example.com")
+        self.assertEqual(ok_track.status_code, status.HTTP_200_OK)
+        self.assertEqual(ok_track.data["order"], order_ref)
+
+        # Product reviews require auth for POST, public for GET
+        self.assertEqual(
+            APIClient().post("/api/store/reviews/", {"product_id": "noir", "rating": 5, "comment": "Amazing scent!"}, format="json").status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        rev_res = c_a.post(
+            "/api/store/reviews/",
+            {"product_id": "noir", "rating": 5, "longevity_note": "10+ hrs", "comment": "Lasted all evening on cashmere."},
+            format="json",
+        )
+        self.assertEqual(rev_res.status_code, status.HTTP_201_CREATED)
+        get_rev = APIClient().get("/api/store/reviews/?product_id=noir")
+        self.assertEqual(get_rev.status_code, status.HTTP_200_OK)
+        self.assertEqual(get_rev.data["count"], 1)

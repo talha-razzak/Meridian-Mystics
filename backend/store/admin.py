@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ContactMessage, NewsletterSubscriber, Order, OrderItem, WishlistItem
+from .models import ContactMessage, NewsletterSubscriber, Order, OrderItem, ProductReview, WishlistItem
 
 
 class OrderItemInline(admin.TabularInline):
@@ -32,3 +32,9 @@ class ContactMessageAdmin(admin.ModelAdmin):
 class NewsletterSubscriberAdmin(admin.ModelAdmin):
     list_display = ("email", "created_at")
     search_fields = ("email",)
+
+
+@admin.register(ProductReview)
+class ProductReviewAdmin(admin.ModelAdmin):
+    list_display = ("product_id", "user", "rating", "longevity_note", "updated_at")
+    list_filter = ("rating", "product_id")

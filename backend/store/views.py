@@ -2,6 +2,7 @@ import secrets
 import time
 
 from django.db import OperationalError, transaction
+from django.db.models import Avg
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -15,12 +16,14 @@ from .catalog import (
     STANDARD_SHIPPING_FEE,
     calculate_unit_price,
 )
-from .models import NewsletterSubscriber, Order, OrderItem, WishlistItem
+from .models import NewsletterSubscriber, Order, OrderItem, ProductReview, WishlistItem
 from .serializers import (
     ContactMessageSerializer,
     NewsletterSerializer,
     OrderCreateSerializer,
     OrderSerializer,
+    ProductReviewInputSerializer,
+    ProductReviewSerializer,
     WishlistToggleSerializer,
 )
 
@@ -109,6 +112,7 @@ class OrderListCreateView(APIView):
         total = after_discount + shipping
 
         order_ref = f"MM{str(int(time.time() * 1000))[-6:]}{secrets.token_hex(2).upper()}"
+        tracking_code = f"IND-{secrets.token_hex(3).upper()}"
         owner = request.user if request.user and request.user.is_authenticated else None
 
         try:
@@ -125,6 +129,8 @@ class OrderListCreateView(APIView):
                     pincode=data["pincode"],
                     payment_method=data["payment"],
                     promo_code=applied_promo,
+                    gift_note=(data.get("gift_note") or "").strip(),
+                    tracking_code=tracking_code,
                     subtotal=subtotal,
                     discount_amount=discount,
                     shipping_amount=shipping,
@@ -178,3 +184,68 @@ class NewsletterSubscribeView(APIView):
             {"detail": "You’re on the list. Stay curious."},
             status=status.HTTP_201_CREATED,
         )
+
+
+class OrderTrackView(APIView):
+    """Allows tracking an order when both order reference and matching email are provided."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def get(self, request):
+        ref = str(request.query_params.get("ref") or "").strip().upper()
+        email = str(request.query_params.get("email") or "").strip().lower()
+        if not ref or not email:
+            return Response(
+                {"detail": "Both order reference and email address are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        order = Order.objects.filter(order_reference=ref, email__iexact=email).prefetch_related("items").first()
+        if not order:
+            return Response(
+                {"detail": "No matching order found for that reference and email."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
+
+
+class ProductReviewListCreateView(APIView):
+    """Reads verified product reviews or creates/updates a review for signed-in users."""
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated()]
+        return [AllowAny()]
+
+    def get_authenticators(self):
+        return [JWTAuthentication()]
+
+    def get(self, request):
+        pid = str(request.query_params.get("product_id") or "").strip()
+        qs = ProductReview.objects.select_related("user")
+        if pid:
+            qs = qs.filter(product_id=pid)
+        agg = qs.aggregate(avg=Avg("rating"))
+        return Response(
+            {
+                "count": qs.count(),
+                "average_rating": round(float(agg["avg"]), 1) if agg["avg"] is not None else 4.9,
+                "reviews": ProductReviewSerializer(qs[:20], many=True).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request):
+        serializer = ProductReviewInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        review, _ = ProductReview.objects.update_or_create(
+            user=request.user,
+            product_id=d["product_id"],
+            defaults={
+                "rating": d["rating"],
+                "longevity_note": d["longevity_note"],
+                "comment": d["comment"],
+            },
+        )
+        return Response(ProductReviewSerializer(review).data, status=status.HTTP_201_CREATED)

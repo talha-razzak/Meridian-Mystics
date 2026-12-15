@@ -48,6 +48,8 @@ class Order(models.Model):
     discount_amount = models.PositiveIntegerField(default=0)
     shipping_amount = models.PositiveIntegerField(default=0)
     total_amount = models.PositiveIntegerField()
+    gift_note = models.CharField(max_length=300, blank=True)
+    tracking_code = models.CharField(max_length=32, blank=True)
     status = models.CharField(max_length=32, default="dispatched")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -98,3 +100,25 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self) -> str:
         return self.email
+
+
+class ProductReview(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reviews",
+    )
+    product_id = models.CharField(max_length=40, db_index=True)
+    rating = models.PositiveSmallIntegerField(default=5)
+    longevity_note = models.CharField(max_length=40, default="10+ hrs")
+    comment = models.TextField(max_length=600)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "mm_product_reviews"
+        unique_together = ("user", "product_id")
+        ordering = ["-updated_at"]
+
+    def __str__(self) -> str:
+        return f"{self.product_id} ({self.rating}★) by {self.user_id}"

@@ -10,9 +10,11 @@ CATALOG = {
     "saffron": {"name": "Saffron Dusk", "price": 2399},
     "neroli": {"name": "Neroli Meridian", "price": 1649},
     "cedar": {"name": "Cedar Reverie", "price": 2299},
+    "coffret": {"name": "Discovery Coffret (5×2 ml)", "price": 699},
 }
 
 SIZE_MULTIPLIERS = {
+    "2 ml × 5": 1.0,
     "30 ml": 0.72,
     "50 ml": 1.0,
     "100 ml": 1.55,

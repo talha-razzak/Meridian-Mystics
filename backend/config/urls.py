@@ -10,6 +10,8 @@ def serve_frontend_asset(request, filename: str):
         "index.html": "text/html; charset=utf-8",
         "styles.css": "text/css; charset=utf-8",
         "script.js": "application/javascript; charset=utf-8",
+        "assets/og-preview.svg": "image/svg+xml",
+        "assets/og-preview.png": "image/png",
     }
     content_type = allowed.get(filename)
     if not content_type:
@@ -28,4 +30,6 @@ urlpatterns = [
     path("index.html", serve_frontend_asset, {"filename": "index.html"}),
     path("styles.css", serve_frontend_asset, {"filename": "styles.css"}),
     path("script.js", serve_frontend_asset, {"filename": "script.js"}),
+    path("assets/og-preview.svg", serve_frontend_asset, {"filename": "assets/og-preview.svg"}),
+    path("assets/og-preview.png", serve_frontend_asset, {"filename": "assets/og-preview.png"}),
 ]

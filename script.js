@@ -7,13 +7,14 @@ const products=[
 {id:'bloom',name:'Petal Theory',tag:'A STUDY IN BLOOM',price:1799,size:'50 ml',family:'floral',occasion:'daytime',intensityBand:'airy',badge:'INTIMATE',mood:'A softer statement',moodKey:'romance',notes:'Peony · Jasmine · Cedar',top:'Pear Blossom · Dewy Pear',heart:'White Peony · Night Jasmine',base:'Blonde Cedar · Cashmere Musk',longevity:'8 hrs',sillage:'Intimate',intensity:72,desc:'Airy petals meet delicate jasmine and grounding cedar for an effortless floral signature.',tone:'bloom'},
 {id:'saffron',name:'Saffron Dusk',tag:'SPICED GOLDEN HOUR',price:2399,size:'50 ml',family:'warm',occasion:'evening',intensityBand:'bold',badge:'NEW',mood:'Molten twilight warmth',moodKey:'warmth',notes:'Red Saffron · Honey · Labdanum',top:'Kashmiri Saffron · Bitter Almond',heart:'Wild Honey · Golden Osmanthus',base:'Labdanum · Smoked Cedar',longevity:'10 hrs',sillage:'Warm Trail',intensity:88,desc:'Sun-warmed saffron steeped in wild blossom honey and resinous amber. Luminous as dusk settles.',tone:'saffron'},
 {id:'neroli',name:'Neroli Meridian',tag:'COASTAL CLARITY',price:1649,size:'50 ml',family:'fresh',occasion:'daytime',intensityBand:'airy',badge:'LIMITED',mood:'Sunlit sea breeze',moodKey:'daylight',notes:'Bergamot · Sea Salt · Vetiver',top:'Calabrian Bergamot · Crushed Mint',heart:'Sea Salt · Orange Blossom',base:'Haitian Vetiver · White Cedar',longevity:'7–8 hrs',sillage:'Crisp & Luminous',intensity:65,desc:'Cool coastal mineral air laced with bitter orange blossom and crisp vetiver.',tone:'neroli'},
-{id:'cedar',name:'Cedar Reverie',tag:'SILENT ARCHITECTURE',price:2299,size:'50 ml',family:'woody',occasion:'signature',intensityBand:'balanced',badge:'ATELIER',mood:'Grounded composure',moodKey:'evening',notes:'Atlas Cedar · Fig Leaf · Sandalwood',top:'Green Fig Leaf · Black Pepper',heart:'Atlas Cedar · Smoked Iris',base:'Mysore Sandalwood · Ambergris',longevity:'9+ hrs',sillage:'Tailored',intensity:83,desc:'Dry, sculptural cedarwood softened by green fig leaf and creamy sandalwood for effortless poise.',tone:'cedar'}
+{id:'cedar',name:'Cedar Reverie',tag:'SILENT ARCHITECTURE',price:2299,size:'50 ml',family:'woody',occasion:'signature',intensityBand:'balanced',badge:'ATELIER',mood:'Grounded composure',moodKey:'evening',notes:'Atlas Cedar · Fig Leaf · Sandalwood',top:'Green Fig Leaf · Black Pepper',heart:'Atlas Cedar · Smoked Iris',base:'Mysore Sandalwood · Ambergris',longevity:'9+ hrs',sillage:'Tailored',intensity:83,desc:'Dry, sculptural cedarwood softened by green fig leaf and creamy sandalwood for effortless poise.',tone:'cedar'},
+{id:'coffret',name:'Discovery Coffret',tag:'5 × 2 ML TRIAL SET',price:699,size:'2 ml × 5',family:'warm',occasion:'signature',intensityBand:'balanced',badge:'DISCOVERY',mood:'Experience five signatures',moodKey:'warmth',notes:'Noir · Amber · Rose · Velvet · Oud',top:'Citrus · Kashmiri Saffron · Bergamot',heart:'Damask Rose · Neroli · Labdanum',base:'Smoked Oud · Vanilla · White Musk',longevity:'8–12 hrs',sillage:'Curated Wardrobe',intensity:82,desc:'Five 2 ml glass atomizers of our signature extraits so you can wear each fragrance across days before choosing your full bottle.',tone:'coffret'}
 ];
 const FAMILY_LABELS={warm:'WARM & AMBER',floral:'FLORAL',fresh:'FRESH',woody:'WOODY & OUD'};
 const OCCASION_LABELS={evening:'Evening & Noir',signature:'All-Day Signature',daytime:'Daytime & Crisp'};
 const INTENSITY_LABELS={bold:'Bold Extrait (10+ hrs)',balanced:'Balanced (8–10 hrs)',airy:'Airy & Light (6–8 hrs)'};
 const PRICE_LABELS={under2000:'Under ₹2,000','2000-2500':'₹2,000 – ₹2,500',above2500:'₹2,500 & Above'};
-const SIZE_MULT={'30 ml':.72,'50 ml':1,'100 ml':1.55};
+const SIZE_MULT={'2 ml × 5':1,'30 ml':.72,'50 ml':1,'100 ml':1.55};
 const PROMO_CODES={NEWYEAR20:{rate:.20,label:'New Year Sale 20%'},WELCOME10:{rate:.10,label:'Welcome 10%'}};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
 const unitPrice=(p,size='50 ml')=>Math.round(p.price*(SIZE_MULT[size]||1));
@@ -288,7 +289,7 @@ async function logoutUser(){
  toast('You have signed out');
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
-const BOTTLE_LABELS={rose:['ROSE','COLLECTION'],amber:['AMBER','COLLECTION'],velvet:['VELVET','COLLECTION'],oud:['OUD','COLLECTION'],bloom:['PETAL','COLLECTION'],saffron:['SAFFRON','COLLECTION'],neroli:['NEROLI','COLLECTION'],cedar:['CEDAR','COLLECTION'],noir:['NOIR','ÉDITION']};
+const BOTTLE_LABELS={rose:['ROSE','COLLECTION'],amber:['AMBER','COLLECTION'],velvet:['VELVET','COLLECTION'],oud:['OUD','COLLECTION'],bloom:['PETAL','COLLECTION'],saffron:['SAFFRON','COLLECTION'],neroli:['NEROLI','COLLECTION'],cedar:['CEDAR','COLLECTION'],coffret:['DISCOVERY','COFFRET'],noir:['NOIR','ÉDITION']};
 function bottleFigure(tone='noir'){const [a,b]=BOTTLE_LABELS[tone]||BOTTLE_LABELS.noir;return `<div class="mini-bottle ${tone}"><div class="mini-cap"></div><div class="mini-neck"></div><div class="mini-body"><div class="mini-label"><small>MERIDIAN MYSTICS</small><b>${a}<br>${b}</b><i>EAU DE PARFUM</i></div></div></div>`}
 function bottle(tone='noir',small=false){return `<div class="product-visual ${tone} ${small?'small':''}"><div class="visual-glow"></div>${bottleFigure(tone)}<span class="visual-spark">✦</span></div>`}
 function productCard(p){return `<article class="product-card reveal"><button class="quick-view-btn" type="button" data-quick="${p.id}">QUICK VIEW</button><button class="wish ${wishlist.includes(p.id)?'saved':''}" data-wish="${p.id}" aria-label="Save ${p.name}">${wishlist.includes(p.id)?'♥':'♡'}</button><button class="product-open" data-product="${p.id}">${bottle(p.tone)}<span class="card-badge">${p.badge}</span><span class="card-view">DISCOVER ↗</span></button><div class="card-info"><div><span class="card-tag">${p.tag}</span><h3><button data-product="${p.id}">${p.name}</button></h3><p>${p.notes}</p><div class="card-meta-line">${FAMILY_LABELS[p.family]||''} · ${p.longevity}</div></div><b>${money(p.price)}</b></div><button class="quick-add" data-add="${p.id}">ADD TO BAG <span>+</span></button></article>`}
@@ -449,18 +450,38 @@ function goBackFromProduct(){
  const y=lastScrollBeforeProduct||0;
  go(target,false,false,y);
 }
-function openProduct(id,size='50 ml'){
+function openProduct(id,size=null){
  const p=products.find(x=>x.id===id);if(!p)return;
  if(currentPage&&currentPage!=='product'){
   lastPageBeforeProduct=currentPage;
   lastScrollBeforeProduct=scrollY;
  }
- currentProduct=p;selectedSize=size;
- const price=unitPrice(p,size);
- const related=products.filter(x=>x.id!==p.id).slice(0,3);
+ const activeSize=size||p.size||'50 ml';
+ const sizeChoices=p.id==='coffret'?['2 ml × 5']:['30 ml','50 ml','100 ml'];
+ currentProduct=p;selectedSize=activeSize;
+ const price=unitPrice(p,activeSize);
+ const related=products.filter(x=>x.id!==p.id&&x.id!=='coffret').slice(0,3);
  const backLabel=PAGE_LABELS[lastPageBeforeProduct]||'COLLECTION';
- $('#product-detail').innerHTML=`<div class="product-back-bar"><button type="button" class="product-back-btn" data-back-product>← BACK TO ${backLabel}</button></div><div class="detail-art">${bottle(p.tone)}</div><div class="detail-copy"><p class="eyebrow">${p.tag}</p><h1>${p.name.split(' ').slice(0,-1).join(' ')} <em>${p.name.split(' ').slice(-1)}</em></h1><div class="detail-rating">★★★★★ <span>4.9 · Verified collectors</span></div><strong class="detail-price" id="detail-price">${money(price)}</strong><span class="detail-size">EAU DE PARFUM · ${size}</span><div class="size-row">${Object.keys(SIZE_MULT).map(s=>`<button type="button" class="size-pill ${s===size?'active':''}" data-pick-size="${s}">${s}</button>`).join('')}</div><p>${p.desc}</p><div class="pyramid-grid"><div><small>TOP NOTES</small><b>${p.top}</b></div><div><small>HEART NOTES</small><b>${p.heart}</b></div><div><small>BASE NOTES</small><b>${p.base}</b></div></div><div class="meters"><div class="meter-row"><span>LONGEVITY</span><div class="meter-bar"><i style="width:${p.intensity}%"></i></div><b>${p.longevity}</b></div><div class="meter-row"><span>SILLAGE</span><div class="meter-bar"><i style="width:${Math.min(100,p.intensity-6)}%"></i></div><b>${p.sillage}</b></div></div><div class="detail-actions"><button class="primary-btn" id="detail-add-btn" data-add="${p.id}" data-size="${size}">ADD TO BAG — ${money(price)} <span>+</span></button><button class="wish-large" data-wish="${p.id}">${wishlist.includes(p.id)?'♥ SAVED':'♡ SAVE'}</button></div><p class="shipping-line">✦ Complimentary shipping on orders above ₹1,499 · Code NEWYEAR20 for 20% off</p><button class="back-link" type="button" data-back-product>← BACK TO ${backLabel}</button></div><div class="related-section" style="grid-column:1/-1"><h2>You may also <em>adore.</em></h2><div class="product-grid">${related.map(productCard).join('')}</div></div>`;
+ $('#product-detail').innerHTML=`<div class="product-back-bar"><button type="button" class="product-back-btn" data-back-product>← BACK TO ${backLabel}</button></div><div class="detail-art">${bottle(p.tone)}</div><div class="detail-copy"><p class="eyebrow">${p.tag}</p><h1>${p.name.split(' ').slice(0,-1).join(' ')} <em>${p.name.split(' ').slice(-1)}</em></h1><div class="detail-rating" id="detail-rating-line">★★★★★ <span>4.9 · Verified collectors</span></div><strong class="detail-price" id="detail-price">${money(price)}</strong><span class="detail-size">EAU DE PARFUM · ${activeSize}</span><div class="size-row">${sizeChoices.map(s=>`<button type="button" class="size-pill ${s===activeSize?'active':''}" data-pick-size="${s}">${s}</button>`).join('')}</div><p>${p.desc}</p><div class="pyramid-grid"><div><small>TOP NOTES</small><b>${p.top}</b></div><div><small>HEART NOTES</small><b>${p.heart}</b></div><div><small>BASE NOTES</small><b>${p.base}</b></div></div><div class="drydown-timeline"><div class="drydown-head"><span>SCENT EVOLUTION TIMELINE</span><span>${p.longevity}</span></div><div class="drydown-steps"><div class="drydown-step"><small>0–15 MIN · OPENING</small><b>First Impression</b><span>${p.top}</span></div><div class="drydown-step"><small>30–90 MIN · HEART</small><b>The Unfolding</b><span>${p.heart}</span></div><div class="drydown-step"><small>4–12 HRS · DRY-DOWN</small><b>Lasting Memory</b><span>${p.base}</span></div></div></div><div class="meters"><div class="meter-row"><span>LONGEVITY</span><div class="meter-bar"><i style="width:${p.intensity}%"></i></div><b>${p.longevity}</b></div><div class="meter-row"><span>SILLAGE</span><div class="meter-bar"><i style="width:${Math.min(100,p.intensity-6)}%"></i></div><b>${p.sillage}</b></div></div><div class="detail-actions"><button class="primary-btn" id="detail-add-btn" data-add="${p.id}" data-size="${activeSize}">ADD TO BAG — ${money(price)} <span>+</span></button><button class="wish-large" data-wish="${p.id}">${wishlist.includes(p.id)?'♥ SAVED':'♡ SAVE'}</button></div><p class="shipping-line">✦ Complimentary shipping on orders above ₹1,499 · Code NEWYEAR20 for 20% off</p><button class="back-link" type="button" data-back-product>← BACK TO ${backLabel}</button></div><div class="reviews-section" id="product-reviews-box"><div class="reviews-head"><div><p class="eyebrow">COLLECTOR IMPRESSIONS</p><h2>Verified <em>reviews.</em></h2></div><span id="reviews-summary-badge" class="carousel-counter">LOADING…</span></div><div class="reviews-layout"><div class="reviews-list" id="reviews-list"></div><form class="review-form-card" id="product-review-form"><h3>Share your impression</h3><select name="rating"><option value="5">★★★★★ — 5 / 5</option><option value="4">★★★★☆ — 4 / 5</option><option value="3">★★★☆☆ — 3 / 5</option></select><select name="longevity_note"><option value="10+ hrs">Lasted 10+ hrs</option><option value="8–10 hrs">Lasted 8–10 hrs</option><option value="6–8 hrs">Lasted 6–8 hrs</option></select><textarea name="comment" required minlength="6" maxlength="600" rows="3" placeholder="How did the dry-down feel on your skin?"></textarea><button type="submit" class="outline-btn">POST VERIFIED REVIEW ↗</button><p class="form-note" id="review-feedback"></p></form></div></div><div class="related-section" style="grid-column:1/-1"><h2>You may also <em>adore.</em></h2><div class="product-grid">${related.map(productCard).join('')}</div></div>`;
+ loadProductReviews(p.id);
  go('product');
+}
+async function loadProductReviews(productId){
+ const listEl=$('#reviews-list'),badgeEl=$('#reviews-summary-badge'),ratingLine=$('#detail-rating-line');
+ if(!listEl)return;
+ try{
+  const res=await fetch(`${API_BASE}/api/store/reviews/?product_id=${encodeURIComponent(productId)}`);
+  if(!res.ok)throw new Error('err');
+  const data=await res.json();
+  if(badgeEl)badgeEl.textContent=`${data.average_rating} ★ · ${data.count} ${data.count===1?'REVIEW':'REVIEWS'}`;
+  if(ratingLine)ratingLine.innerHTML=`★★★★★ <span>${data.average_rating} · ${data.count?`${data.count} verified reviews`:'Verified collectors'}</span>`;
+  listEl.innerHTML=data.reviews.length
+   ?data.reviews.map(r=>`<article class="review-item"><div class="review-item-top"><span>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><small>${r.longevity_note}</small></div><p>“${r.comment}”</p><small>${r.author.toUpperCase()} · VERIFIED MEMBER</small></article>`).join('')
+   :'<div class="member-empty">No member reviews for this fragrance yet. Sign in to share the first impression.</div>';
+ }catch{
+  if(badgeEl)badgeEl.textContent='4.9 ★';
+  listEl.innerHTML='<div class="member-empty">Reviews load when connected to the Meridian server.</div>';
+ }
 }
 function showCartPopup(p,size){
  const pop=$('#cart-popup');
@@ -701,9 +722,9 @@ function setFulfillStep(activeStep){
 }
 function hydrateSuccess(record,animate=true,forceMotion=false){
  lastDisplayedOrder=record;
- const {order,details,items}=record;
- $('#order-number').textContent=`ORDER REFERENCE · ${order}`;
- $('#success-details').innerHTML=`<p>${details.name}<br>${details.address}, ${details.city}, ${details.state} — ${details.pincode}</p><p>${details.payment} · ${money(details.total)}</p>`;
+ const details=record.details||{};
+ $('#order-number').textContent=`ORDER REFERENCE · ${order}${record.tracking_code?` · TRACKING ${record.tracking_code}`:''}`;
+ $('#success-details').innerHTML=`<p>${details.name}<br>${details.address}, ${details.city}, ${details.state} — ${details.pincode}</p><p>${details.payment} · ${money(details.total)}</p>${details.gift_note?`<p><em>Gift note: “${details.gift_note}”</em></p>`:''}`;
  const dest=$('#dispatch-dest');
  if(dest)dest.textContent=(details.city||'YOUR DOOR').toUpperCase();
  const primary=products.find(p=>p.id===items?.[0]?.id)||products[0];
@@ -778,6 +799,7 @@ async function orderSubmit(e){
   pincode:String(form.get('pincode')||'').trim(),
   payment:String(form.get('payment')||'UPI'),
   promo:activePromo||'',
+  gift_note:String(form.get('gift_note')||'').trim(),
   items:orderedItems
  };
  let record=null;
@@ -1270,8 +1292,9 @@ function intro(){
  const el=$('#intro');
  if(!el)return;
  const hash=location.hash.replace('#','');
- if(hash&&hash!=='home'&&hash!=='product'){
+ if((hash&&hash!=='home'&&hash!=='product')||sessionStorage.getItem('mm_intro_seen')){
   el.classList.add('gone');
+  scheduleWelcomePopup(900);
   return;
  }
  startIntroSequence(true);
@@ -1281,6 +1304,7 @@ function finishIntro(immediate=false){
  const el=$('#intro');
  if(!el)return;
  clearIntroRun();
+ sessionStorage.setItem('mm_intro_seen','1');
  if(immediate){
   document.body.classList.remove('intro-active','intro-revealing');
   el.classList.remove('poised','spraying','blurred','fading','revealing');
@@ -1341,10 +1365,44 @@ document.addEventListener('click',e=>{
  shipping:{title:'Shipping & Returns',html:'<h3>1. Complimentary Shipping</h3><p>Orders above ₹1,499 qualify for complimentary priority shipping across India. Orders under ₹1,499 carry a flat ₹99 shipping fee.</p><h3>2. Keepsake Packaging</h3><p>Every flacon is packed in a velvet-lined keepsake box and sealed with our gold MM crest before dispatch.</p><h3>3. 7-Day Discovery Guarantee</h3><p>If your fragrance is not your signature, contact <b>hello@meridianmystics.com</b> within 7 days of delivery for an effortless exchange.</p>'}
 };
 const legalBtn=e.target.closest('[data-legal]');if(legalBtn){const doc=LEGAL_DOCS[legalBtn.dataset.legal];if(doc){$('#legal-title').textContent=doc.title;$('#legal-body').innerHTML=doc.html;$('#legal-modal')?.classList.add('open');}return}
+const QUIZ_STEPS=[
+ {q:'When will you wear this scent most?',key:'occasion',opts:[{val:'evening',label:'After Midnight & Evenings',sub:'Dinners, celebrations, velvet hours'},{val:'daytime',label:'First Light & Everyday',sub:'Mornings, work, sunlit errands'},{val:'signature',label:'All-Day Signature',sub:'Seamless from noon into dusk'}]},
+ {q:'Which atmosphere draws you in?',key:'family',opts:[{val:'warm',label:'Warm Amber & Spice',sub:'Saffron, honeyed resin, vanilla'},{val:'floral',label:'Velvet Florals',sub:'Damask rose, night jasmine, peony'},{val:'fresh',label:'Crisp Citrus & Sea Air',sub:'Yuzu, bergamot, neroli'},{val:'woody',label:'Smoked Woods & Oud',sub:'Agarwood, atlas cedar, vetiver'}]},
+ {q:'How bold should your trail feel?',key:'intensityBand',opts:[{val:'bold',label:'Enveloping Extrait (10+ hrs)',sub:'Rich projection that lingers on coats'},{val:'balanced',label:'Balanced & Magnetic (8–10 hrs)',sub:'Noticeable within arm’s reach'},{val:'airy',label:'Intimate & Airy (6–8 hrs)',sub:'Close to skin, effortless freshness'}]}
+];
+let quizAnswers={},quizStepIdx=0;
+function renderQuizStep(){
+ const stage=$('#quiz-stage'),bar=$('#quiz-progress-fill');
+ if(!stage)return;
+ if(quizStepIdx<QUIZ_STEPS.length){
+  const s=QUIZ_STEPS[quizStepIdx];
+  if(bar)bar.style.width=((quizStepIdx+1)/QUIZ_STEPS.length*100)+'%';
+  stage.innerHTML=`<h3 class="quiz-q">${quizStepIdx+1}. ${s.q}</h3><div class="quiz-options">${s.opts.map(o=>`<button type="button" class="quiz-option" data-quiz-pick="${o.val}"><span><b>${o.label}</b><small>${o.sub}</small></span><span>→</span></button>`).join('')}</div>`;
+  return;
+ }
+ if(bar)bar.style.width='100%';
+ const scored=products.filter(p=>p.id!=='coffret').map(p=>{
+  let score=0;
+  if(p.family===quizAnswers.family)score+=50;
+  if(p.occasion===quizAnswers.occasion)score+=30;
+  if(p.intensityBand===quizAnswers.intensityBand)score+=20;
+  return {p,score};
+ }).sort((a,b)=>b.score-a.score);
+ const best=scored[0]?.p||products[0];
+ const matchPct=Math.max(82,Math.min(99,70+Math.round((scored[0]?.score||50)*0.29)));
+ stage.innerHTML=`<div class="quiz-result">${bottle(best.tone)}<div><p class="eyebrow">${matchPct}% OLFACTORY MATCH</p><h3>${best.name}</h3><p style="font-size:12px;color:#cbb5ae;line-height:1.8">${best.desc}</p><p style="font-size:10px;color:var(--gold);margin-bottom:18px">${best.notes} · ${best.longevity}</p><div class="finder-actions"><button type="button" class="primary-btn" data-add="${best.id}">ADD TO BAG — ${money(best.price)} <span>+</span></button><button type="button" class="outline-btn" data-product="${best.id}" data-close-quiz>DISCOVER ↗</button></div></div></div>`;
+}
+function openScentQuiz(){
+ quizAnswers={};quizStepIdx=0;
+ renderQuizStep();
+ $('#scent-quiz-modal')?.classList.add('open');
+}
+const quizPick=e.target.closest('[data-quiz-pick]');if(quizPick){const st=QUIZ_STEPS[quizStepIdx];if(st){quizAnswers[st.key]=quizPick.dataset.quizPick;quizStepIdx++;renderQuizStep();}return}
+if(e.target.closest('[data-close-quiz]')){$('#scent-quiz-modal')?.classList.remove('open');if(!e.target.closest('[data-product]'))return}
 if(e.target.closest('[data-close-legal]')){$('#legal-modal')?.classList.remove('open');return}
 if(e.target.closest('[data-close-modal]'))$('#quick-modal').classList.remove('open');
 });
-$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#filter-occasion')?.addEventListener('change',e=>{activeOccasion=e.target.value;renderProducts()});$('#filter-intensity')?.addEventListener('change',e=>{activeIntensity=e.target.value;renderProducts()});$('#filter-price')?.addEventListener('change',e=>{activePrice=e.target.value;renderProducts()});$('#collection-search')?.addEventListener('input',e=>{collectionQuery=e.target.value;if($('#collection-search-clear'))$('#collection-search-clear').hidden=!collectionQuery;renderProducts()});$('#collection-search-clear')?.addEventListener('click',()=>{collectionQuery='';if($('#collection-search'))$('#collection-search').value='';$('#collection-search-clear').hidden=true;renderProducts()});$('#reset-filters-btn')?.addEventListener('click',resetCollectionFilters);$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{const p=$('#search-panel');p.classList.toggle('open');if(p.classList.contains('open')){if(!$('#search-input').value)renderSearchDefault();$('#search-input').focus()}};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){renderSearchDefault();return;}const matches=products.filter(p=>(p.name+p.notes+p.desc+p.top+p.heart+p.base).toLowerCase().includes(q));$('#search-results').innerHTML=matches.length?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>No scents found — try “saffron”, “rose”, “oud” or “bergamot”.</small>'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#search-panel')?.classList.remove('open');$('#quick-modal')?.classList.remove('open');$('#legal-modal')?.classList.remove('open');closeWelcomeModal(true);drawer(false);$('#cart-popup')?.classList.remove('show');}});$('#checkout-form').onsubmit=orderSubmit;$('#signin-form')?.addEventListener('submit',signinSubmit);$('#register-form')?.addEventListener('submit',registerSubmit);$('#welcome-signup-form')?.addEventListener('submit',welcomeSignupSubmit);$('#welcome-go-login')?.addEventListener('click',()=>{closeWelcomeModal(false);welcomeGoogleClaim=true;go('login');});$('#member-mood-select')?.addEventListener('change',async e=>{if(!currentUser)return;try{const res=await apiFetch('/api/auth/me/',{method:'PATCH',body:JSON.stringify({signature_mood:e.target.value})});if(res.ok){const u=await res.json();setAuthSession(u,accessToken);toast('Signature mood updated');}}catch{}});$('#bag-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#bag-promo-input').value)};$('#checkout-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#checkout-promo-input').value)};$('#promo-close').onclick=()=>$('#promo-bar').classList.add('hidden');$('#signout-btn').onclick=logoutUser;$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder){window.scrollTo({top:0,behavior:'instant'});playFulfillmentAnimation(lastDisplayedOrder.details?.city,true)}};$('#contact-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const payload={name:String(fd.get('name')||'').trim(),email:String(fd.get('email')||'').trim(),message:String(fd.get('message')||'').trim()};try{const res=await apiFetch('/api/store/contact/',{method:'POST',body:JSON.stringify(payload)});const d=await res.json().catch(()=>({}));if(res.ok){e.target.reset();$('#contact-feedback').textContent=d.detail||'Thank you — your message has been received.';}else{$('#contact-feedback').textContent=d.detail||'Please check your details and try again.';}}catch{e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received.';}};
+$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#filter-occasion')?.addEventListener('change',e=>{activeOccasion=e.target.value;renderProducts()});$('#filter-intensity')?.addEventListener('change',e=>{activeIntensity=e.target.value;renderProducts()});$('#filter-price')?.addEventListener('change',e=>{activePrice=e.target.value;renderProducts()});$('#collection-search')?.addEventListener('input',e=>{collectionQuery=e.target.value;if($('#collection-search-clear'))$('#collection-search-clear').hidden=!collectionQuery;renderProducts()});$('#collection-search-clear')?.addEventListener('click',()=>{collectionQuery='';if($('#collection-search'))$('#collection-search').value='';$('#collection-search-clear').hidden=true;renderProducts()});$('#reset-filters-btn')?.addEventListener('click',resetCollectionFilters);$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{const p=$('#search-panel');p.classList.toggle('open');if(p.classList.contains('open')){if(!$('#search-input').value)renderSearchDefault();$('#search-input').focus()}};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){renderSearchDefault();return;}const matches=products.filter(p=>(p.name+p.notes+p.desc+p.top+p.heart+p.base).toLowerCase().includes(q));$('#search-results').innerHTML=matches.length?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>No scents found — try “saffron”, “rose”, “oud” or “bergamot”.</small>'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#search-panel')?.classList.remove('open');$('#quick-modal')?.classList.remove('open');$('#legal-modal')?.classList.remove('open');$('#scent-quiz-modal')?.classList.remove('open');closeWelcomeModal(true);drawer(false);$('#cart-popup')?.classList.remove('show');}});$('#open-scent-quiz')?.addEventListener('click',openScentQuiz);document.addEventListener('submit',async e=>{if(e.target?.id!=='product-review-form')return;e.preventDefault();const fb=$('#review-feedback');if(!accessToken){if(fb)fb.textContent='Please sign in to post a verified review.';toast('Sign in to post a review');return;}const fd=new FormData(e.target);try{const res=await apiFetch('/api/store/reviews/',{method:'POST',body:JSON.stringify({product_id:currentProduct.id,rating:Number(fd.get('rating')||5),longevity_note:String(fd.get('longevity_note')||'10+ hrs'),comment:String(fd.get('comment')||'').trim()})});const d=await res.json().catch(()=>({}));if(res.ok){e.target.reset();if(fb)fb.textContent='Thank you — your review is now live.';loadProductReviews(currentProduct.id);}else{if(fb)fb.textContent=d.detail||Object.values(d).flat()[0]||'Could not submit review.';}}catch{if(fb)fb.textContent='Could not reach the Meridian server.';}});$('#order-track-form')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target);const ref=String(fd.get('ref')||'').trim().toUpperCase();const email=String(fd.get('email')||'').trim();const out=$('#order-track-result');if(out)out.textContent='Checking order status…';try{const res=await fetch(`${API_BASE}/api/store/orders/track/?ref=${encodeURIComponent(ref)}&email=${encodeURIComponent(email)}`);const d=await res.json().catch(()=>({}));if(!res.ok){if(out)out.textContent=d.detail||'Order not found.';return;}const items=(d.items||[]).map(i=>`${i.product_name} (${i.size}) × ${i.qty}`).join(', ');if(out)out.innerHTML=`<b>${d.order}</b> · Status: <b style="color:var(--gold)">${String(d.status||'dispatched').toUpperCase()}</b>${d.tracking_code?` · Tracking: <code>${d.tracking_code}</code>`:''}<br>${items} · Total: <b>${money(d.details?.total||0)}</b>`;}catch{if(out)out.textContent='Could not reach the tracking service.';}});$('#checkout-form').onsubmit=orderSubmit;$('#signin-form')?.addEventListener('submit',signinSubmit);$('#register-form')?.addEventListener('submit',registerSubmit);$('#welcome-signup-form')?.addEventListener('submit',welcomeSignupSubmit);$('#welcome-go-login')?.addEventListener('click',()=>{closeWelcomeModal(false);welcomeGoogleClaim=true;go('login');});$('#member-mood-select')?.addEventListener('change',async e=>{if(!currentUser)return;try{const res=await apiFetch('/api/auth/me/',{method:'PATCH',body:JSON.stringify({signature_mood:e.target.value})});if(res.ok){const u=await res.json();setAuthSession(u,accessToken);toast('Signature mood updated');}}catch{}});$('#bag-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#bag-promo-input').value)};$('#checkout-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#checkout-promo-input').value)};$('#promo-close').onclick=()=>$('#promo-bar').classList.add('hidden');$('#signout-btn').onclick=logoutUser;$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder){window.scrollTo({top:0,behavior:'instant'});playFulfillmentAnimation(lastDisplayedOrder.details?.city,true)}};$('#contact-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const payload={name:String(fd.get('name')||'').trim(),email:String(fd.get('email')||'').trim(),message:String(fd.get('message')||'').trim()};try{const res=await apiFetch('/api/store/contact/',{method:'POST',body:JSON.stringify(payload)});const d=await res.json().catch(()=>({}));if(res.ok){e.target.reset();$('#contact-feedback').textContent=d.detail||'Thank you — your message has been received.';}else{$('#contact-feedback').textContent=d.detail||'Please check your details and try again.';}}catch{e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received.';}};
 $('#newsletter-form').onsubmit=async e=>{e.preventDefault();const inp=e.target.querySelector('input[type="email"]');const email=String(inp?.value||'').trim();try{const res=await apiFetch('/api/store/newsletter/',{method:'POST',body:JSON.stringify({email})});const d=await res.json().catch(()=>({}));$('#newsletter-feedback').textContent=d.detail||'You’re on the list. Stay curious.';if(res.ok)e.target.reset();}catch{e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.';}};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;
 $('#cart-popup-close').onclick=()=>$('#cart-popup').classList.remove('show');
 $('#cart-popup-view').onclick=()=>{$('#cart-popup').classList.remove('show');drawer(true)};

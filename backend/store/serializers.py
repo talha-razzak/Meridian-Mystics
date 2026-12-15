@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from .catalog import CATALOG, SIZE_MULTIPLIERS
-from .models import ContactMessage, NewsletterSubscriber, Order, OrderItem
+from .models import ContactMessage, NewsletterSubscriber, Order, OrderItem, ProductReview
 
 
 class WishlistToggleSerializer(serializers.Serializer):
@@ -24,6 +24,7 @@ class OrderCreateSerializer(serializers.Serializer):
     pincode = serializers.RegexField(regex=r"^\d{6}$")
     payment = serializers.ChoiceField(choices=["UPI", "Card", "COD"], default="UPI")
     promo = serializers.CharField(max_length=32, required=False, allow_blank=True, allow_null=True)
+    gift_note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
     items = OrderItemInputSerializer(many=True, min_length=1, max_length=25)
 
 
@@ -43,7 +44,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ("order", "details", "items", "status", "created_at")
+        fields = ("order", "details", "items", "status", "tracking_code", "created_at")
 
     def get_details(self, obj):
         return {
@@ -56,6 +57,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "pincode": obj.pincode,
             "payment": obj.payment_method,
             "promo": obj.promo_code or None,
+            "gift_note": obj.gift_note or "",
             "discount": obj.discount_amount,
             "shipping": obj.shipping_amount,
             "total": obj.total_amount,
@@ -75,3 +77,28 @@ class NewsletterSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value: str) -> str:
         return value.strip().lower()
+
+
+class ProductReviewInputSerializer(serializers.Serializer):
+    product_id = serializers.ChoiceField(choices=list(CATALOG.keys()))
+    rating = serializers.IntegerField(min_value=1, max_value=5)
+    longevity_note = serializers.CharField(max_length=40, required=False, default="10+ hrs")
+    comment = serializers.CharField(min_length=6, max_length=600)
+
+    def validate_comment(self, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 6:
+            raise serializers.ValidationError("Please share at least 6 characters.")
+        return cleaned
+
+
+class ProductReviewSerializer(serializers.ModelSerializer):
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductReview
+        fields = ("id", "product_id", "author", "rating", "longevity_note", "comment", "updated_at")
+
+    def get_author(self, obj):
+        name = (obj.user.full_name or obj.user.email.split("@")[0]).strip()
+        return name
