@@ -67,13 +67,7 @@ class WishlistToggleView(APIView):
 class OrderListCreateView(APIView):
     """Lists orders for the authenticated user or creates a server-validated order."""
 
-    def get_permissions(self):
-        if self.request.method == "GET":
-            return [IsAuthenticated()]
-        return [AllowAny()]
-
-    def get_authenticators(self):
-        return [JWTAuthentication()]
+    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         orders = Order.objects.filter(user=request.user).prefetch_related("items")

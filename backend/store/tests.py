@@ -32,6 +32,24 @@ class StoreApiTests(APITestCase):
         self.assertEqual(res_b.data["items"], [])
 
     def test_order_computes_authoritative_pricing_and_prevents_idor(self):
+        # Unauthenticated checkout is rejected
+        unauth_res = APIClient().post(
+            "/api/store/orders/",
+            {
+                "name": "Guest",
+                "email": "guest@example.com",
+                "phone": "9876543210",
+                "address": "12 Marine Drive",
+                "city": "Mumbai",
+                "state": "Maharashtra",
+                "pincode": "400001",
+                "payment": "UPI",
+                "items": [{"id": "noir", "size": "50 ml", "qty": 1}],
+            },
+            format="json",
+        )
+        self.assertEqual(unauth_res.status_code, status.HTTP_401_UNAUTHORIZED)
+
         c_a = APIClient()
         c_a.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_a}")
         # Noir 50 ml = 2499; NEWYEAR20 = 20% off (500) -> 1999 (>= 1499 -> free shipping)
