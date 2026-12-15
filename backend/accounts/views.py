@@ -119,6 +119,15 @@ class GoogleLoginView(APIView):
                 {"detail": str(exc), "code": exc.code},
                 status=exc.status_code,
             )
+        except OperationalError:
+            logger.exception("Database error during Google login.")
+            return Response(
+                {
+                    "detail": "Database is unavailable. Please configure MySQL environment variables and run migrations.",
+                    "code": "database_unavailable",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         if not user.is_active:
             return Response(
@@ -157,22 +166,32 @@ class EmailRegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        if User.objects.filter(email__iexact=data["email"]).exists():
-            return Response(
-                {"detail": "An account with this email already exists. Please sign in."},
-                status=status.HTTP_409_CONFLICT,
-            )
+        try:
+            if User.objects.filter(email__iexact=data["email"]).exists():
+                return Response(
+                    {"detail": "An account with this email already exists. Please sign in."},
+                    status=status.HTTP_409_CONFLICT,
+                )
 
-        user = User.objects.create_user(
-            email=data["email"],
-            password=data["password"],
-            full_name=data["full_name"],
-            signature_mood=data.get("signature_mood", "Warm & Amber"),
-            auth_provider="local",
-            email_verified=False,
-        )
-        refresh = RefreshToken.for_user(user)
-        update_last_login(None, user)
+            user = User.objects.create_user(
+                email=data["email"],
+                password=data["password"],
+                full_name=data["full_name"],
+                signature_mood=data.get("signature_mood", "Warm & Amber"),
+                auth_provider="local",
+                email_verified=False,
+            )
+            refresh = RefreshToken.for_user(user)
+            update_last_login(None, user)
+        except OperationalError:
+            logger.exception("Database error during email registration.")
+            return Response(
+                {
+                    "detail": "Database is unavailable. Please configure MySQL environment variables and run migrations.",
+                    "code": "database_unavailable",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         response = Response(
             {
@@ -202,30 +221,40 @@ class EmailLoginView(APIView):
         email = serializer.validated_data["email"]
         password = serializer.validated_data["password"]
 
-        user = User.objects.filter(email__iexact=email).first()
-        if user is None:
-            return Response(
-                {"detail": "Invalid email or password."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-        if not user.has_usable_password():
-            return Response(
-                {"detail": "This account uses Google Sign-In. Please continue with Google."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if not user.check_password(password):
-            return Response(
-                {"detail": "Invalid email or password."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-        if not user.is_active:
-            return Response(
-                {"detail": "This account is inactive."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        try:
+            user = User.objects.filter(email__iexact=email).first()
+            if user is None:
+                return Response(
+                    {"detail": "Invalid email or password."},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
+            if not user.has_usable_password():
+                return Response(
+                    {"detail": "This account uses Google Sign-In. Please continue with Google."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if not user.check_password(password):
+                return Response(
+                    {"detail": "Invalid email or password."},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
+            if not user.is_active:
+                return Response(
+                    {"detail": "This account is inactive."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
-        refresh = RefreshToken.for_user(user)
-        update_last_login(None, user)
+            refresh = RefreshToken.for_user(user)
+            update_last_login(None, user)
+        except OperationalError:
+            logger.exception("Database error during email login.")
+            return Response(
+                {
+                    "detail": "Database is unavailable. Please configure MySQL environment variables and run migrations.",
+                    "code": "database_unavailable",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         response = Response(
             {
