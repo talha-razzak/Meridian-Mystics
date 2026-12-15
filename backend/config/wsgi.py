@@ -10,10 +10,10 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 application = get_wsgi_application()
 
-# If running on Vercel without Cloud MySQL configured yet, initialize the ephemeral /tmp SQLite schema once on cold start.
+# On Vercel cold start, ensure tables exist if migrations haven't been run against the target DB yet.
 from django.conf import settings as _settings  # noqa: E402
 
-if getattr(_settings, "ON_VERCEL", False) and _settings.DATABASES["default"]["ENGINE"].endswith("sqlite3"):
+if getattr(_settings, "ON_VERCEL", False):
     try:
         from django.core.management import call_command
         from django.db import connections
