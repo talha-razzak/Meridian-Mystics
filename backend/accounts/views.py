@@ -418,6 +418,83 @@ class MeView(APIView):
         return Response(UserProfileSerializer(request.user).data, status=status.HTTP_200_OK)
 
 
+class SessionStatusView(APIView):
+    """Non-erroring session restore endpoint for SPA boot (avoids 401 noise for guests)."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    @method_decorator(ensure_csrf_cookie)
+    def get(self, request):
+        cookie_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+        if not cookie_token:
+            return Response({"authenticated": False}, status=status.HTTP_200_OK)
+
+        serializer = TokenRefreshSerializer(data={"refresh": cookie_token})
+        try:
+            serializer.is_valid(raise_exception=True)
+            data = serializer.validated_data
+            token_obj = UntypedToken(data["access"])
+            user = User.objects.filter(
+                pk=token_obj.get(settings.SIMPLE_JWT["USER_ID_CLAIM"]),
+                is_active=True,
+            ).first()
+            if not user:
+                raise TokenError("User inactive")
+        except TokenError:
+            resp = Response({"authenticated": False}, status=status.HTTP_200_OK)
+            _clear_refresh_cookie(resp)
+            return resp
+
+        resp = Response(
+            {
+                "authenticated": True,
+                "access": data["access"],
+                "token_type": "Bearer",
+                "expires_in": _access_ttl_seconds(),
+                "user": UserProfileSerializer(user).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+        if "refresh" in data:
+            _set_refresh_cookie(resp, data["refresh"])
+        return resp
+
+
+class GoogleLinkAccountView(APIView):
+    """Allows an authenticated user to safely link a verified Google identity to their account."""
+
+    permission_classes = (IsAuthenticated,)
+    throttle_scope = "auth_google"
+
+    def post(self, request):
+        serializer = GoogleLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            claims = verify_google_id_token(serializer.validated_data["token"])
+        except GoogleAuthError as exc:
+            return Response({"detail": str(exc), "code": exc.code}, status=exc.status_code)
+
+        sub = claims["sub"]
+        if User.objects.filter(google_sub=sub).exclude(pk=request.user.pk).exists():
+            return Response(
+                {"detail": "This Google account is already linked to another user."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        if request.user.google_sub and request.user.google_sub != sub:
+            return Response(
+                {"detail": "Your account is already linked to a different Google identity."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        request.user.google_sub = sub
+        request.user.email_verified = True
+        if not request.user.avatar_url and claims.get("avatar_url"):
+            request.user.avatar_url = claims["avatar_url"]
+        request.user.save(update_fields=["google_sub", "email_verified", "avatar_url", "updated_at"])
+        return Response(UserProfileSerializer(request.user).data, status=status.HTTP_200_OK)
+
+
 class HealthView(APIView):
     """Public application liveness endpoint (never exposes internal secrets)."""
 

@@ -139,6 +139,13 @@ body.scrolled .cart-popup{top:88px}
 .member-mood-row select:focus{border-color:var(--gold)}
 .welcome-google-actions{display:grid;gap:12px;justify-items:center;margin-top:8px}
 .welcome-google-actions .primary-btn{width:100%}
+.footer-legal-links{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:4px}
+.footer-legal-links button{background:none;border:0;padding:0;color:#bfa7a0;font-size:10px;text-decoration:underline;text-underline-offset:3px;transition:color .25s}
+.footer-legal-links button:hover{color:var(--gold)}
+.legal-card{max-width:640px;max-height:82vh;overflow:auto;padding:34px}
+.legal-card h2{font:400 32px var(--serif);margin:0 0 16px}
+.legal-body{font-size:12px;line-height:1.85;color:#cbb5ae;display:grid;gap:12px}
+.legal-body h3{font:500 16px var(--serif);color:var(--gold);margin:8px 0 0}
 .account-actions{display:flex;gap:12px;flex-wrap:wrap}
 .signout-btn{border-color:#ff6a7266;color:#f4c0c2}
 .member-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}

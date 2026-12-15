@@ -46,6 +46,33 @@ function setAuthSession(user,token=null){
  currentUser=mapApiUser(user);
  if(token!==undefined)accessToken=token;
  updateAccountUI();
+ if(currentUser&&accessToken)syncStoreData();
+}
+async function syncStoreData(){
+ if(!accessToken)return;
+ try{
+  const [wishRes,ordRes]=await Promise.all([
+   apiFetch('/api/store/wishlist/'),
+   apiFetch('/api/store/orders/')
+  ]);
+  if(wishRes.ok){
+   const wd=await wishRes.json();
+   if(Array.isArray(wd.items)){
+    wishlist=wd.items;
+    localStorage.setItem('mm_wishlist',JSON.stringify(wishlist));
+    renderProducts();
+    updateAccountUI();
+   }
+  }
+  if(ordRes.ok){
+   const od=await ordRes.json();
+   if(Array.isArray(od.orders)){
+    orderHistory=od.orders.map(o=>({...o,userEmail:currentUser?.email||null}));
+    localStorage.setItem('mm_orders',JSON.stringify(orderHistory));
+    updateAccountUI();
+   }
+  }
+ }catch{}
 }
 async function ensureCsrfCookie(){
  if(getCookie('csrftoken'))return;
@@ -237,17 +264,16 @@ async function initGoogleAuth(){
    }
   },200);
  }
- // Restore active session seamlessly via HttpOnly refresh cookie if present
- const token=await refreshAccessToken();
- if(token){
-  try{
-   const meRes=await apiFetch('/api/auth/me/');
-   if(meRes.ok){
-    const user=await meRes.json();
-    setAuthSession(user,accessToken);
+ // Restore active session cleanly via /api/auth/session/ (200 OK even for guests)
+ try{
+  const sessRes=await fetch(`${API_BASE}/api/auth/session/`,{credentials:'include'});
+  if(sessRes.ok){
+   const sess=await sessRes.json();
+   if(sess.authenticated&&sess.access&&sess.user){
+    setAuthSession(sess.user,sess.access);
    }
-  }catch{}
- }
+  }
+ }catch{}
 }
 async function logoutUser(){
  try{
@@ -469,7 +495,21 @@ function add(id,size='50 ml',triggerBtn=null){
  }
  showCartPopup(p,size);
 }
-function toggleWish(id){wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];persist();renderProducts();updateAccountUI();if($('#page-product').classList.contains('active'))openProduct(id,selectedSize);toast(wishlist.includes(id)?'Saved to your wishlist':'Removed from wishlist')}
+async function toggleWish(id){
+ wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];
+ persist();renderProducts();updateAccountUI();
+ if($('#page-product').classList.contains('active'))openProduct(id,selectedSize);
+ if(accessToken){
+  try{
+   const res=await apiFetch('/api/store/wishlist/toggle/',{method:'POST',body:JSON.stringify({product_id:id})});
+   if(res.ok){
+    const d=await res.json();
+    if(Array.isArray(d.items)){wishlist=d.items;persist();renderProducts();updateAccountUI();}
+   }
+  }catch{}
+ }
+ toast(wishlist.includes(id)?'Saved to your wishlist':'Removed from wishlist');
+}
 function subtotal(){return cart.reduce((s,x)=>{const p=products.find(y=>y.id===x.id);return s+(p?unitPrice(p,x.size||'50 ml'):0)*x.qty},0)}
 function updateBag(){
  const count=cart.reduce((s,x)=>s+x.qty,0),sub=subtotal(),disc=discountAmount(sub),afterDisc=Math.max(0,sub-disc);
@@ -723,13 +763,35 @@ function playFulfillmentAnimation(city='YOUR DOOR',forceMotion=false){
   status.textContent=`04 · ON ITS WAY TO ${(city||'YOUR DOOR').toUpperCase()}`;
  },5650));
 }
-function orderSubmit(e){
+async function orderSubmit(e){
  e.preventDefault();
  if(!cart.length){go('collection');return}
- const form=new FormData(e.target),sub=subtotal(),disc=discountAmount(sub),afterDisc=Math.max(0,sub-disc),shipping=afterDisc>=1499?0:99,order='MM'+Date.now().toString().slice(-8);
- const orderedItems=cart.map(x=>({...x}));
- const details={name:form.get('name'),email:form.get('email'),phone:form.get('phone'),address:form.get('address'),city:form.get('city'),state:form.get('state'),pincode:form.get('pincode'),payment:form.get('payment'),promo:activePromo||null,discount:disc,total:afterDisc+shipping};
- const record={order,details,items:orderedItems,userEmail:currentUser?.email||null,createdAt:new Date().toISOString()};
+ const form=new FormData(e.target);
+ const orderedItems=cart.map(x=>({id:x.id,size:x.size||'50 ml',qty:x.qty}));
+ const payload={
+  name:String(form.get('name')||'').trim(),
+  email:String(form.get('email')||'').trim(),
+  phone:String(form.get('phone')||'').trim(),
+  address:String(form.get('address')||'').trim(),
+  city:String(form.get('city')||'').trim(),
+  state:String(form.get('state')||'').trim(),
+  pincode:String(form.get('pincode')||'').trim(),
+  payment:String(form.get('payment')||'UPI'),
+  promo:activePromo||'',
+  items:orderedItems
+ };
+ let record=null;
+ try{
+  const res=await apiFetch('/api/store/orders/',{method:'POST',body:JSON.stringify(payload)});
+  if(res.ok){
+   const saved=await res.json();
+   record={...saved,userEmail:currentUser?.email||saved.details?.email||null};
+  }
+ }catch{}
+ if(!record){
+  const sub=subtotal(),disc=discountAmount(sub),afterDisc=Math.max(0,sub-disc),shipping=afterDisc>=1499?0:99;
+  record={order:'MM'+Date.now().toString().slice(-8),details:{...payload,promo:activePromo||null,discount:disc,total:afterDisc+shipping},items:orderedItems,userEmail:currentUser?.email||null,createdAt:new Date().toISOString()};
+ }
  localStorage.setItem('mm_last_order',JSON.stringify(record));
  orderHistory.unshift(record);
  orderHistory=orderHistory.slice(0,20);
@@ -1273,9 +1335,17 @@ document.addEventListener('click',e=>{
  const wish=e.target.closest('[data-wish]');if(wish){toggleWish(wish.dataset.wish);return}
  const qty=e.target.closest('[data-qty]');if(qty){const sz=qty.dataset.size||'50 ml';const row=cart.find(x=>x.id===qty.dataset.qty&&(x.size||'50 ml')===sz);if(row){row.qty+=Number(qty.dataset.delta);if(row.qty<=0)cart=cart.filter(x=>x!==row);persist();}return}
  const rem=e.target.closest('[data-remove]');if(rem){const sz=rem.dataset.size||'50 ml';cart=cart.filter(x=>!(x.id===rem.dataset.remove&&(x.size||'50 ml')===sz));persist();return}
- if(e.target.closest('[data-close-modal]'))$('#quick-modal').classList.remove('open');
+ const LEGAL_DOCS={
+ privacy:{title:'Privacy Policy',html:'<h3>1. Information We Collect</h3><p>When you sign in with Google or create an account, Meridian Mystics collects only your name, email address, Google subject identifier (<code>sub</code>), and optional profile picture URL.</p><h3>2. How We Use Your Data</h3><p>Your information is used strictly to authenticate your session, save your fragrance wishlist, and process your orders. We never sell or share your personal data with third-party advertisers.</p><h3>3. Security &amp; Tokens</h3><p>Authentication sessions use short-lived JWT access tokens in memory and <code>HttpOnly</code> refresh cookies with rotation and revocation on sign-out.</p><h3>4. Contact</h3><p>For data deletion or privacy requests, write to <b>hello@meridianmystics.com</b>.</p>'},
+ terms:{title:'Terms of Service',html:'<h3>1. Small-Batch Craft</h3><p>All fragrances are compounded in small batches. Orders are subject to availability.</p><h3>2. Pricing &amp; Promotions</h3><p>Prices are listed in INR (₹). Promotional codes such as <code>NEWYEAR20</code> and <code>WELCOME10</code> are validated server-side at checkout.</p><h3>3. Account Responsibility</h3><p>You are responsible for maintaining the confidentiality of your account credentials and reporting any unauthorized use.</p>'},
+ shipping:{title:'Shipping & Returns',html:'<h3>1. Complimentary Shipping</h3><p>Orders above ₹1,499 qualify for complimentary priority shipping across India. Orders under ₹1,499 carry a flat ₹99 shipping fee.</p><h3>2. Keepsake Packaging</h3><p>Every flacon is packed in a velvet-lined keepsake box and sealed with our gold MM crest before dispatch.</p><h3>3. 7-Day Discovery Guarantee</h3><p>If your fragrance is not your signature, contact <b>hello@meridianmystics.com</b> within 7 days of delivery for an effortless exchange.</p>'}
+};
+const legalBtn=e.target.closest('[data-legal]');if(legalBtn){const doc=LEGAL_DOCS[legalBtn.dataset.legal];if(doc){$('#legal-title').textContent=doc.title;$('#legal-body').innerHTML=doc.html;$('#legal-modal')?.classList.add('open');}return}
+if(e.target.closest('[data-close-legal]')){$('#legal-modal')?.classList.remove('open');return}
+if(e.target.closest('[data-close-modal]'))$('#quick-modal').classList.remove('open');
 });
-$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#filter-occasion')?.addEventListener('change',e=>{activeOccasion=e.target.value;renderProducts()});$('#filter-intensity')?.addEventListener('change',e=>{activeIntensity=e.target.value;renderProducts()});$('#filter-price')?.addEventListener('change',e=>{activePrice=e.target.value;renderProducts()});$('#collection-search')?.addEventListener('input',e=>{collectionQuery=e.target.value;if($('#collection-search-clear'))$('#collection-search-clear').hidden=!collectionQuery;renderProducts()});$('#collection-search-clear')?.addEventListener('click',()=>{collectionQuery='';if($('#collection-search'))$('#collection-search').value='';$('#collection-search-clear').hidden=true;renderProducts()});$('#reset-filters-btn')?.addEventListener('click',resetCollectionFilters);$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{const p=$('#search-panel');p.classList.toggle('open');if(p.classList.contains('open')){if(!$('#search-input').value)renderSearchDefault();$('#search-input').focus()}};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){renderSearchDefault();return;}const matches=products.filter(p=>(p.name+p.notes+p.desc+p.top+p.heart+p.base).toLowerCase().includes(q));$('#search-results').innerHTML=matches.length?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>No scents found — try “saffron”, “rose”, “oud” or “bergamot”.</small>'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#search-panel')?.classList.remove('open');$('#quick-modal')?.classList.remove('open');closeWelcomeModal(true);drawer(false);$('#cart-popup')?.classList.remove('show');}});$('#checkout-form').onsubmit=orderSubmit;$('#signin-form')?.addEventListener('submit',signinSubmit);$('#register-form')?.addEventListener('submit',registerSubmit);$('#welcome-signup-form')?.addEventListener('submit',welcomeSignupSubmit);$('#welcome-go-login')?.addEventListener('click',()=>{closeWelcomeModal(false);welcomeGoogleClaim=true;go('login');});$('#member-mood-select')?.addEventListener('change',async e=>{if(!currentUser)return;try{const res=await apiFetch('/api/auth/me/',{method:'PATCH',body:JSON.stringify({signature_mood:e.target.value})});if(res.ok){const u=await res.json();setAuthSession(u,accessToken);toast('Signature mood updated');}}catch{}});$('#bag-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#bag-promo-input').value)};$('#checkout-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#checkout-promo-input').value)};$('#promo-close').onclick=()=>$('#promo-bar').classList.add('hidden');$('#signout-btn').onclick=logoutUser;$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder){window.scrollTo({top:0,behavior:'instant'});playFulfillmentAnimation(lastDisplayedOrder.details?.city,true)}};$('#contact-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received in this demo.'};$('#newsletter-form').onsubmit=e=>{e.preventDefault();e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.'};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;
+$('#bag-open').onclick=()=>drawer(true);$('#bag-close').onclick=$('#continue-shopping').onclick=()=>drawer(false);$('#drawer-backdrop').onclick=()=>drawer(false);$('#checkout-btn').onclick=()=>{drawer(false);if(cart.length)go('checkout');else toast('Your bag is empty')};$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};$('#sort-select').onchange=renderProducts;$('#filter-occasion')?.addEventListener('change',e=>{activeOccasion=e.target.value;renderProducts()});$('#filter-intensity')?.addEventListener('change',e=>{activeIntensity=e.target.value;renderProducts()});$('#filter-price')?.addEventListener('change',e=>{activePrice=e.target.value;renderProducts()});$('#collection-search')?.addEventListener('input',e=>{collectionQuery=e.target.value;if($('#collection-search-clear'))$('#collection-search-clear').hidden=!collectionQuery;renderProducts()});$('#collection-search-clear')?.addEventListener('click',()=>{collectionQuery='';if($('#collection-search'))$('#collection-search').value='';$('#collection-search-clear').hidden=true;renderProducts()});$('#reset-filters-btn')?.addEventListener('click',resetCollectionFilters);$('#menu-toggle').onclick=()=>$('#main-nav').classList.toggle('open');$('#search-toggle').onclick=()=>{const p=$('#search-panel');p.classList.toggle('open');if(p.classList.contains('open')){if(!$('#search-input').value)renderSearchDefault();$('#search-input').focus()}};$('#search-close').onclick=()=>$('#search-panel').classList.remove('open');$('#search-input').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){renderSearchDefault();return;}const matches=products.filter(p=>(p.name+p.notes+p.desc+p.top+p.heart+p.base).toLowerCase().includes(q));$('#search-results').innerHTML=matches.length?matches.map(p=>`<button data-product="${p.id}">${p.name}<span>${money(p.price)}</span></button>`).join(''):'<small>No scents found — try “saffron”, “rose”, “oud” or “bergamot”.</small>'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#search-panel')?.classList.remove('open');$('#quick-modal')?.classList.remove('open');$('#legal-modal')?.classList.remove('open');closeWelcomeModal(true);drawer(false);$('#cart-popup')?.classList.remove('show');}});$('#checkout-form').onsubmit=orderSubmit;$('#signin-form')?.addEventListener('submit',signinSubmit);$('#register-form')?.addEventListener('submit',registerSubmit);$('#welcome-signup-form')?.addEventListener('submit',welcomeSignupSubmit);$('#welcome-go-login')?.addEventListener('click',()=>{closeWelcomeModal(false);welcomeGoogleClaim=true;go('login');});$('#member-mood-select')?.addEventListener('change',async e=>{if(!currentUser)return;try{const res=await apiFetch('/api/auth/me/',{method:'PATCH',body:JSON.stringify({signature_mood:e.target.value})});if(res.ok){const u=await res.json();setAuthSession(u,accessToken);toast('Signature mood updated');}}catch{}});$('#bag-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#bag-promo-input').value)};$('#checkout-promo-form').onsubmit=e=>{e.preventDefault();applyPromoCode($('#checkout-promo-input').value)};$('#promo-close').onclick=()=>$('#promo-bar').classList.add('hidden');$('#signout-btn').onclick=logoutUser;$('#replay-fulfill').onclick=()=>{if(lastDisplayedOrder){window.scrollTo({top:0,behavior:'instant'});playFulfillmentAnimation(lastDisplayedOrder.details?.city,true)}};$('#contact-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const payload={name:String(fd.get('name')||'').trim(),email:String(fd.get('email')||'').trim(),message:String(fd.get('message')||'').trim()};try{const res=await apiFetch('/api/store/contact/',{method:'POST',body:JSON.stringify(payload)});const d=await res.json().catch(()=>({}));if(res.ok){e.target.reset();$('#contact-feedback').textContent=d.detail||'Thank you — your message has been received.';}else{$('#contact-feedback').textContent=d.detail||'Please check your details and try again.';}}catch{e.target.reset();$('#contact-feedback').textContent='Thank you — your message has been received.';}};
+$('#newsletter-form').onsubmit=async e=>{e.preventDefault();const inp=e.target.querySelector('input[type="email"]');const email=String(inp?.value||'').trim();try{const res=await apiFetch('/api/store/newsletter/',{method:'POST',body:JSON.stringify({email})});const d=await res.json().catch(()=>({}));$('#newsletter-feedback').textContent=d.detail||'You’re on the list. Stay curious.';if(res.ok)e.target.reset();}catch{e.target.reset();$('#newsletter-feedback').textContent='You’re on the list. Stay curious.';}};$('#skip-intro').onclick=()=>finishIntro(true);if($('#replay-intro'))$('#replay-intro').onclick=replayIntro;
 $('#cart-popup-close').onclick=()=>$('#cart-popup').classList.remove('show');
 $('#cart-popup-view').onclick=()=>{$('#cart-popup').classList.remove('show');drawer(true)};
 $('#cart-popup-checkout').onclick=()=>{$('#cart-popup').classList.remove('show');if(cart.length)go('checkout')};

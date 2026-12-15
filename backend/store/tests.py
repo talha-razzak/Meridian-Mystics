@@ -1,0 +1,81 @@
+from django.contrib.auth import get_user_model
+from rest_framework import status
+from rest_framework.test import APIClient, APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from .models import ContactMessage, NewsletterSubscriber, Order
+
+User = get_user_model()
+
+
+class StoreApiTests(APITestCase):
+    def setUp(self):
+        self.user_a = User.objects.create_user(email="a@example.com", google_sub="sub-a", full_name="User A")
+        self.user_b = User.objects.create_user(email="b@example.com", google_sub="sub-b", full_name="User B")
+        self.token_a = str(RefreshToken.for_user(self.user_a).access_token)
+        self.token_b = str(RefreshToken.for_user(self.user_b).access_token)
+
+    def test_wishlist_requires_auth_and_is_user_scoped(self):
+        self.assertEqual(APIClient().get("/api/store/wishlist/").status_code, status.HTTP_401_UNAUTHORIZED)
+
+        c_a = APIClient()
+        c_a.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_a}")
+        res = c_a.post("/api/store/wishlist/toggle/", {"product_id": "noir"}, format="json")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertTrue(res.data["saved"])
+        self.assertEqual(res.data["items"], ["noir"])
+
+        c_b = APIClient()
+        c_b.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_b}")
+        res_b = c_b.get("/api/store/wishlist/")
+        self.assertEqual(res_b.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_b.data["items"], [])
+
+    def test_order_computes_authoritative_pricing_and_prevents_idor(self):
+        c_a = APIClient()
+        c_a.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_a}")
+        # Noir 50 ml = 2499; NEWYEAR20 = 20% off (500) -> 1999 (>= 1499 -> free shipping)
+        res = c_a.post(
+            "/api/store/orders/",
+            {
+                "name": "User A",
+                "email": "a@example.com",
+                "phone": "9876543210",
+                "address": "12 Marine Drive",
+                "city": "Mumbai",
+                "state": "Maharashtra",
+                "pincode": "400001",
+                "payment": "UPI",
+                "promo": "NEWYEAR20",
+                "items": [{"id": "noir", "size": "50 ml", "qty": 1}],
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data["details"]["discount"], 500)
+        self.assertEqual(res.data["details"]["shipping"], 0)
+        self.assertEqual(res.data["details"]["total"], 1999)
+        self.assertEqual(Order.objects.count(), 1)
+
+        # User A sees their order; User B sees empty list (IDOR protection)
+        self.assertEqual(len(c_a.get("/api/store/orders/").data["orders"]), 1)
+        c_b = APIClient()
+        c_b.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_b}")
+        self.assertEqual(len(c_b.get("/api/store/orders/").data["orders"]), 0)
+        self.assertEqual(APIClient().get("/api/store/orders/").status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_contact_and_newsletter_persistence(self):
+        c = APIClient()
+        c_res = c.post(
+            "/api/store/contact/",
+            {"name": "Riya", "email": "riya@example.com", "message": "Tell me about Saffron Dusk."},
+            format="json",
+        )
+        self.assertEqual(c_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(ContactMessage.objects.count(), 1)
+
+        n1 = c.post("/api/store/newsletter/", {"email": "riya@example.com"}, format="json")
+        self.assertEqual(n1.status_code, status.HTTP_201_CREATED)
+        n2 = c.post("/api/store/newsletter/", {"email": "RIYA@example.com"}, format="json")
+        self.assertEqual(n2.status_code, status.HTTP_200_OK)
+        self.assertEqual(NewsletterSubscriber.objects.count(), 1)

@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
     "accounts",
+    "store",
 ]
 
 MIDDLEWARE = [
@@ -135,11 +136,17 @@ else:
         "CONN_HEALTH_CHECKS": True,
     }
     if DB_ENGINE == "django.db.backends.mysql":
-        db_config["OPTIONS"] = {
+        mysql_opts = {
             "charset": "utf8mb4",
             "connect_timeout": 10,
             "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
         }
+        _db_ssl_ca = os.getenv("DB_SSL_CA", "").strip()
+        if _db_ssl_ca:
+            mysql_opts["ssl"] = {"ca": _db_ssl_ca}
+        elif _env_bool("DB_SSL", default=False):
+            mysql_opts["ssl"] = {"ssl_mode": "REQUIRED"}
+        db_config["OPTIONS"] = mysql_opts
     DATABASES = {"default": db_config}
 
 AUTH_USER_MODEL = "accounts.User"

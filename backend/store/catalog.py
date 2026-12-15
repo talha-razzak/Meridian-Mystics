@@ -1,0 +1,37 @@
+"""Authoritative server-side catalog, size multipliers, and promo codes."""
+
+CATALOG = {
+    "noir": {"name": "Noir Édition", "price": 2499},
+    "rose": {"name": "Rose After Hours", "price": 1899},
+    "amber": {"name": "Amber Velvet", "price": 2199},
+    "velvet": {"name": "Velvet Dawn", "price": 1699},
+    "oud": {"name": "Oud Nocturne", "price": 2899},
+    "bloom": {"name": "Petal Theory", "price": 1799},
+    "saffron": {"name": "Saffron Dusk", "price": 2399},
+    "neroli": {"name": "Neroli Meridian", "price": 1649},
+    "cedar": {"name": "Cedar Reverie", "price": 2299},
+}
+
+SIZE_MULTIPLIERS = {
+    "30 ml": 0.72,
+    "50 ml": 1.0,
+    "100 ml": 1.55,
+}
+
+PROMO_RATES = {
+    "NEWYEAR20": 0.20,
+    "WELCOME10": 0.10,
+}
+
+FREE_SHIPPING_THRESHOLD = 1499
+STANDARD_SHIPPING_FEE = 99
+
+
+def calculate_unit_price(product_id: str, size: str = "50 ml") -> int:
+    product = CATALOG.get(product_id)
+    if not product:
+        raise ValueError(f"Unknown product: {product_id}")
+    mult = SIZE_MULTIPLIERS.get(size)
+    if mult is None:
+        raise ValueError(f"Invalid size: {size}")
+    return round(product["price"] * mult)

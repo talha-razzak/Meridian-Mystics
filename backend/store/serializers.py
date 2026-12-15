@@ -1,0 +1,77 @@
+from rest_framework import serializers
+
+from .catalog import CATALOG, SIZE_MULTIPLIERS
+from .models import ContactMessage, NewsletterSubscriber, Order, OrderItem
+
+
+class WishlistToggleSerializer(serializers.Serializer):
+    product_id = serializers.ChoiceField(choices=list(CATALOG.keys()))
+
+
+class OrderItemInputSerializer(serializers.Serializer):
+    id = serializers.ChoiceField(choices=list(CATALOG.keys()))
+    size = serializers.ChoiceField(choices=list(SIZE_MULTIPLIERS.keys()), default="50 ml")
+    qty = serializers.IntegerField(min_value=1, max_value=20)
+
+
+class OrderCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=255)
+    email = serializers.EmailField(max_length=254)
+    phone = serializers.CharField(max_length=24)
+    address = serializers.CharField(max_length=500)
+    city = serializers.CharField(max_length=120)
+    state = serializers.CharField(max_length=120)
+    pincode = serializers.RegexField(regex=r"^\d{6}$")
+    payment = serializers.ChoiceField(choices=["UPI", "Card", "COD"], default="UPI")
+    promo = serializers.CharField(max_length=32, required=False, allow_blank=True, allow_null=True)
+    items = OrderItemInputSerializer(many=True, min_length=1, max_length=25)
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    id = serializers.CharField(source="product_id")
+    qty = serializers.IntegerField(source="quantity")
+
+    class Meta:
+        model = OrderItem
+        fields = ("id", "product_name", "size", "qty", "unit_price")
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    order = serializers.CharField(source="order_reference")
+    items = OrderItemSerializer(many=True, read_only=True)
+    details = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = ("order", "details", "items", "status", "created_at")
+
+    def get_details(self, obj):
+        return {
+            "name": obj.full_name,
+            "email": obj.email,
+            "phone": obj.phone,
+            "address": obj.address,
+            "city": obj.city,
+            "state": obj.state,
+            "pincode": obj.pincode,
+            "payment": obj.payment_method,
+            "promo": obj.promo_code or None,
+            "discount": obj.discount_amount,
+            "shipping": obj.shipping_amount,
+            "total": obj.total_amount,
+        }
+
+
+class ContactMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactMessage
+        fields = ("name", "email", "message")
+
+
+class NewsletterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NewsletterSubscriber
+        fields = ("email",)
+
+    def validate_email(self, value: str) -> str:
+        return value.strip().lower()

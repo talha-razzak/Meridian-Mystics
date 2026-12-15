@@ -6,10 +6,12 @@ from .views import (
     DatabaseHealthView,
     EmailLoginView,
     EmailRegisterView,
+    GoogleLinkAccountView,
     GoogleLoginView,
     HealthView,
     LogoutView,
     MeView,
+    SessionStatusView,
     TokenRefreshCookieView,
     TokenVerifyCustomView,
 )
@@ -17,7 +19,9 @@ from .views import (
 urlpatterns = [
     path("auth/config/", AuthConfigView.as_view(), name="auth-config"),
     path("auth/csrf/", CsrfTokenView.as_view(), name="auth-csrf"),
+    path("auth/session/", SessionStatusView.as_view(), name="auth-session"),
     path("auth/google/", GoogleLoginView.as_view(), name="auth-google"),
+    path("auth/google/link/", GoogleLinkAccountView.as_view(), name="auth-google-link"),
     path("auth/register/", EmailRegisterView.as_view(), name="auth-register"),
     path("auth/login/", EmailLoginView.as_view(), name="auth-login"),
     path("auth/token/refresh/", TokenRefreshCookieView.as_view(), name="auth-token-refresh"),

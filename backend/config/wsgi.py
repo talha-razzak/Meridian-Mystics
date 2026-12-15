@@ -1,4 +1,5 @@
 """WSGI config for Meridian Mystics project."""
+import logging
 import os
 from pathlib import Path
 
@@ -19,7 +20,8 @@ if getattr(_settings, "ON_VERCEL", False):
         from django.db import connections
 
         conn = connections["default"]
-        if "mm_users" not in conn.introspection.table_names():
+        tables = set(conn.introspection.table_names())
+        if "mm_users" not in tables or "mm_orders" not in tables:
             call_command("migrate", verbosity=0, interactive=False)
     except Exception:
-        pass
+        logging.getLogger("accounts").exception("Cold-start migration check failed on Vercel.")

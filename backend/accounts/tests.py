@@ -283,3 +283,35 @@ class GoogleOAuthAndJWTTests(APITestCase):
         )
         self.assertEqual(ok_login.status_code, status.HTTP_200_OK)
         self.assertIn("access", ok_login.data)
+
+    @patch("accounts.authentication.google_id_token.verify_oauth2_token")
+    def test_session_endpoint_and_google_account_linking(self, mock_verify):
+        # Guest session returns 200 authenticated=False (no 401 noise)
+        guest_sess = self.client.get("/api/auth/session/")
+        self.assertEqual(guest_sess.status_code, status.HTTP_200_OK)
+        self.assertFalse(guest_sess.data["authenticated"])
+
+        # Register local user & verify /api/auth/session/ restores session via HttpOnly cookie
+        reg_res = self.client.post(
+            "/api/auth/register/",
+            {"full_name": "Local User", "email": "local@example.com", "password": "StrongPassword999"},
+            format="json",
+        )
+        self.assertEqual(reg_res.status_code, status.HTTP_201_CREATED)
+        sess_res = self.client.get("/api/auth/session/")
+        self.assertEqual(sess_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(sess_res.data["authenticated"])
+        self.assertIn("access", sess_res.data)
+
+        # Authenticated local user can explicitly link Google identity
+        mock_verify.return_value = _mock_google_payload(sub="linked-sub-1", email="local@example.com")
+        csrf = self._get_csrf()
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {sess_res.data['access']}")
+        link_res = self.client.post(
+            "/api/auth/google/link/",
+            {"id_token": "valid-link-token"},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(link_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(link_res.data["google_sub"], "linked-sub-1")

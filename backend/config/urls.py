@@ -23,6 +23,7 @@ def serve_frontend_asset(request, filename: str):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("accounts.urls")),
+    path("api/store/", include("store.urls")),
     path("", serve_frontend_asset, {"filename": "index.html"}, name="frontend-home"),
     path("index.html", serve_frontend_asset, {"filename": "index.html"}),
     path("styles.css", serve_frontend_asset, {"filename": "styles.css"}),

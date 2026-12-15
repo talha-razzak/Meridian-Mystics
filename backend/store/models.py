@@ -1,0 +1,100 @@
+from django.conf import settings
+from django.db import models
+
+
+class WishlistItem(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="wishlist_items",
+    )
+    product_id = models.CharField(max_length=40, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "mm_wishlist_items"
+        unique_together = ("user", "product_id")
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.user_id}:{self.product_id}"
+
+
+class Order(models.Model):
+    PAYMENT_METHODS = (
+        ("UPI", "UPI"),
+        ("Card", "Card"),
+        ("COD", "Cash on Delivery"),
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    order_reference = models.CharField(max_length=32, unique=True, db_index=True)
+    full_name = models.CharField(max_length=255)
+    email = models.EmailField(max_length=254)
+    phone = models.CharField(max_length=24)
+    address = models.CharField(max_length=500)
+    city = models.CharField(max_length=120)
+    state = models.CharField(max_length=120)
+    pincode = models.CharField(max_length=10)
+    payment_method = models.CharField(max_length=16, choices=PAYMENT_METHODS, default="UPI")
+    promo_code = models.CharField(max_length=32, blank=True)
+    subtotal = models.PositiveIntegerField()
+    discount_amount = models.PositiveIntegerField(default=0)
+    shipping_amount = models.PositiveIntegerField(default=0)
+    total_amount = models.PositiveIntegerField()
+    status = models.CharField(max_length=32, default="dispatched")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "mm_orders"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return self.order_reference
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    product_id = models.CharField(max_length=40)
+    product_name = models.CharField(max_length=120)
+    size = models.CharField(max_length=16, default="50 ml")
+    quantity = models.PositiveSmallIntegerField(default=1)
+    unit_price = models.PositiveIntegerField()
+
+    class Meta:
+        db_table = "mm_order_items"
+
+    def __str__(self) -> str:
+        return f"{self.order.order_reference} · {self.product_name} ({self.size}) × {self.quantity}"
+
+
+class ContactMessage(models.Model):
+    name = models.CharField(max_length=255)
+    email = models.EmailField(max_length=254)
+    message = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "mm_contact_messages"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.email} ({self.created_at:%Y-%m-%d})"
+
+
+class NewsletterSubscriber(models.Model):
+    email = models.EmailField(max_length=254, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "mm_newsletter_subscribers"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return self.email

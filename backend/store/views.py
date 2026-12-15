@@ -1,0 +1,180 @@
+import secrets
+import time
+
+from django.db import OperationalError, transaction
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
+from .catalog import (
+    CATALOG,
+    FREE_SHIPPING_THRESHOLD,
+    PROMO_RATES,
+    STANDARD_SHIPPING_FEE,
+    calculate_unit_price,
+)
+from .models import NewsletterSubscriber, Order, OrderItem, WishlistItem
+from .serializers import (
+    ContactMessageSerializer,
+    NewsletterSerializer,
+    OrderCreateSerializer,
+    OrderSerializer,
+    WishlistToggleSerializer,
+)
+
+
+class WishlistView(APIView):
+    """Returns or syncs the authenticated user's wishlist items."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        ids = list(
+            WishlistItem.objects.filter(user=request.user).values_list("product_id", flat=True)
+        )
+        return Response({"items": ids}, status=status.HTTP_200_OK)
+
+
+class WishlistToggleView(APIView):
+    """Toggles a fragrance in the authenticated user's MySQL wishlist."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = WishlistToggleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        pid = serializer.validated_data["product_id"]
+
+        existing = WishlistItem.objects.filter(user=request.user, product_id=pid).first()
+        if existing:
+            existing.delete()
+            saved = False
+        else:
+            WishlistItem.objects.create(user=request.user, product_id=pid)
+            saved = True
+
+        ids = list(
+            WishlistItem.objects.filter(user=request.user).values_list("product_id", flat=True)
+        )
+        return Response({"saved": saved, "items": ids}, status=status.HTTP_200_OK)
+
+
+class OrderListCreateView(APIView):
+    """Lists orders for the authenticated user or creates a server-validated order."""
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [IsAuthenticated()]
+        return [AllowAny()]
+
+    def get_authenticators(self):
+        return [JWTAuthentication()]
+
+    def get(self, request):
+        orders = Order.objects.filter(user=request.user).prefetch_related("items")
+        return Response({"orders": OrderSerializer(orders, many=True).data}, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = OrderCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        # Compute authoritative pricing server-side from CATALOG
+        subtotal = 0
+        resolved_items = []
+        for row in data["items"]:
+            pid = row["id"]
+            size = row["size"]
+            qty = row["qty"]
+            up = calculate_unit_price(pid, size)
+            subtotal += up * qty
+            resolved_items.append(
+                {
+                    "product_id": pid,
+                    "product_name": CATALOG[pid]["name"],
+                    "size": size,
+                    "quantity": qty,
+                    "unit_price": up,
+                }
+            )
+
+        raw_promo = (data.get("promo") or "").strip().upper()
+        promo_rate = PROMO_RATES.get(raw_promo, 0.0)
+        applied_promo = raw_promo if promo_rate > 0 else ""
+        discount = round(subtotal * promo_rate)
+        after_discount = max(0, subtotal - discount)
+        shipping = 0 if after_discount >= FREE_SHIPPING_THRESHOLD else STANDARD_SHIPPING_FEE
+        total = after_discount + shipping
+
+        order_ref = f"MM{str(int(time.time() * 1000))[-6:]}{secrets.token_hex(2).upper()}"
+        owner = request.user if request.user and request.user.is_authenticated else None
+
+        try:
+            with transaction.atomic():
+                order = Order.objects.create(
+                    user=owner,
+                    order_reference=order_ref,
+                    full_name=data["name"].strip(),
+                    email=data["email"].strip().lower(),
+                    phone=data["phone"].strip(),
+                    address=data["address"].strip(),
+                    city=data["city"].strip(),
+                    state=data["state"].strip(),
+                    pincode=data["pincode"],
+                    payment_method=data["payment"],
+                    promo_code=applied_promo,
+                    subtotal=subtotal,
+                    discount_amount=discount,
+                    shipping_amount=shipping,
+                    total_amount=total,
+                )
+                OrderItem.objects.bulk_create(
+                    [OrderItem(order=order, **item) for item in resolved_items]
+                )
+        except OperationalError:
+            return Response(
+                {"detail": "Database is unavailable. Please try again shortly."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+
+
+class ContactMessageView(APIView):
+    """Stores customer contact inquiries in MySQL."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = ContactMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(
+            {"detail": "Thank you — your message has been received by our atelier."},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class NewsletterSubscribeView(APIView):
+    """Subscribes an email address to the Meridian Mystics newsletter idempotently."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        email = str(request.data.get("email") or "").strip().lower()
+        if NewsletterSubscriber.objects.filter(email=email).exists():
+            return Response(
+                {"detail": "You’re already on the list. Stay curious."},
+                status=status.HTTP_200_OK,
+            )
+        serializer = NewsletterSerializer(data={"email": email})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(
+            {"detail": "You’re on the list. Stay curious."},
+            status=status.HTTP_201_CREATED,
+        )
