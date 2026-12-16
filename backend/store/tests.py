@@ -64,6 +64,7 @@ class StoreApiTests(APITestCase):
                 "state": "Maharashtra",
                 "pincode": "400001",
                 "payment": "UPI",
+                "upi_utr": "412345678901",
                 "promo": "NEWYEAR20",
                 "items": [{"id": "noir", "size": "50 ml", "qty": 1}],
             },
@@ -114,6 +115,7 @@ class StoreApiTests(APITestCase):
                 "state": "Maharashtra",
                 "pincode": "400001",
                 "payment": "UPI",
+                "upi_utr": "412345678902",
                 "gift_note": "Happy Birthday!",
                 "items": [{"id": "coffret", "size": "2 ml × 5", "qty": 1}],
             },
@@ -145,3 +147,48 @@ class StoreApiTests(APITestCase):
         get_rev = APIClient().get("/api/store/reviews/?product_id=noir")
         self.assertEqual(get_rev.status_code, status.HTTP_200_OK)
         self.assertEqual(get_rev.data["count"], 1)
+
+    def test_trial_perfume_ten_rupees_and_upi_utr_required(self):
+        c_a = APIClient()
+        c_a.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_a}")
+
+        # Missing UTR for UPI should return 400
+        bad = c_a.post(
+            "/api/store/orders/",
+            {
+                "name": "User A",
+                "email": "a@example.com",
+                "phone": "9876543210",
+                "address": "12 Marine Drive",
+                "city": "Mumbai",
+                "state": "Maharashtra",
+                "pincode": "400001",
+                "payment": "UPI",
+                "items": [{"id": "trial", "size": "2 ml", "qty": 1}],
+            },
+            format="json",
+        )
+        self.assertEqual(bad.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Valid UPI UTR for ₹10 trial perfume gets complimentary shipping -> total 10
+        ok = c_a.post(
+            "/api/store/orders/",
+            {
+                "name": "User A",
+                "email": "a@example.com",
+                "phone": "9876543210",
+                "address": "12 Marine Drive",
+                "city": "Mumbai",
+                "state": "Maharashtra",
+                "pincode": "400001",
+                "payment": "UPI",
+                "upi_utr": "412345678909",
+                "items": [{"id": "trial", "size": "2 ml", "qty": 1}],
+            },
+            format="json",
+        )
+        self.assertEqual(ok.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(ok.data["details"]["shipping"], 0)
+        self.assertEqual(ok.data["details"]["total"], 10)
+        self.assertEqual(ok.data["payment_status"], "pending_verification")
+        self.assertEqual(ok.data["status"], "pending_payment")
