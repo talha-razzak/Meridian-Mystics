@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/admin/(.*)", "destination": "/api/index.py" },
+    { "source": "/api/(.*)", "destination": "http://3.104.228.237/api/$1" },
+    { "source": "/admin/(.*)", "destination": "http://3.104.228.237/admin/$1" },
     { "source": "/", "destination": "/index.html" }
   ]
 }
