@@ -39,8 +39,42 @@ def calculate_shipping(items: list[dict], after_discount: int) -> int:
     return STANDARD_SHIPPING_FEE
 
 
-def calculate_unit_price(product_id: str, size: str = "50 ml") -> int:
-    product = CATALOG.get(product_id)
+def get_catalog_map() -> dict:
+    """Return active catalog from MySQL Product table, falling back to baseline CATALOG."""
+    try:
+        from .models import Product
+
+        rows = list(Product.objects.filter(is_active=True))
+        if rows:
+            return {
+                p.id: {
+                    "name": p.name,
+                    "price": p.price,
+                    "stock_qty": p.stock_qty,
+                }
+                for p in rows
+            }
+    except Exception:
+        pass
+    return CATALOG
+
+
+def get_promo_rates() -> dict:
+    """Return active promo discount rates from MySQL PromoCode table, falling back to PROMO_RATES."""
+    try:
+        from .models import PromoCode
+
+        rows = list(PromoCode.objects.filter(is_active=True))
+        if rows:
+            return {p.code.upper(): round(p.discount_percent / 100.0, 4) for p in rows}
+    except Exception:
+        pass
+    return PROMO_RATES
+
+
+def calculate_unit_price(product_id: str, size: str = "50 ml", catalog_map: dict | None = None) -> int:
+    source = catalog_map or get_catalog_map()
+    product = source.get(product_id) or CATALOG.get(product_id)
     if not product:
         raise ValueError(f"Unknown product: {product_id}")
     mult = SIZE_MULTIPLIERS.get(size)

@@ -7,7 +7,7 @@ import qrcode
 import qrcode.image.svg
 from django.conf import settings
 from django.db import OperationalError, transaction
-from django.db.models import Avg
+from django.db.models import Avg, F
 from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -17,12 +17,13 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .catalog import (
     CATALOG,
-    PROMO_RATES,
     calculate_shipping,
     calculate_unit_price,
+    get_catalog_map,
+    get_promo_rates,
 )
 from .emails import send_order_confirmation_email
-from .models import NewsletterSubscriber, Order, OrderItem, ProductReview, WishlistItem
+from .models import NewsletterSubscriber, Order, OrderItem, Product, ProductReview, PromoCode, WishlistItem
 from .serializers import (
     ContactMessageSerializer,
     NewsletterSerializer,
@@ -30,6 +31,8 @@ from .serializers import (
     OrderSerializer,
     ProductReviewInputSerializer,
     ProductReviewSerializer,
+    ProductSerializer,
+    PromoCodeSerializer,
     WishlistToggleSerializer,
 )
 
@@ -84,19 +87,22 @@ class OrderListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        # Compute authoritative pricing server-side from CATALOG
+        # Compute authoritative pricing server-side from MySQL Product/PromoCode (with catalog fallback)
+        catalog_map = get_catalog_map()
+        promo_rates = get_promo_rates()
         subtotal = 0
         resolved_items = []
         for row in data["items"]:
             pid = row["id"]
             size = row["size"]
             qty = row["qty"]
-            up = calculate_unit_price(pid, size)
+            product_meta = catalog_map.get(pid) or CATALOG[pid]
+            up = calculate_unit_price(pid, size, catalog_map=catalog_map)
             subtotal += up * qty
             resolved_items.append(
                 {
                     "product_id": pid,
-                    "product_name": CATALOG[pid]["name"],
+                    "product_name": product_meta["name"],
                     "size": size,
                     "quantity": qty,
                     "unit_price": up,
@@ -104,7 +110,7 @@ class OrderListCreateView(APIView):
             )
 
         raw_promo = (data.get("promo") or "").strip().upper()
-        promo_rate = PROMO_RATES.get(raw_promo, 0.0)
+        promo_rate = promo_rates.get(raw_promo, 0.0)
         applied_promo = raw_promo if promo_rate > 0 else ""
         discount = round(subtotal * promo_rate)
         after_discount = max(0, subtotal - discount)
@@ -121,6 +127,17 @@ class OrderListCreateView(APIView):
 
         try:
             with transaction.atomic():
+                for item in resolved_items:
+                    db_prod = Product.objects.select_for_update().filter(id=item["product_id"]).first()
+                    if db_prod is not None:
+                        if db_prod.stock_qty < item["quantity"]:
+                            return Response(
+                                {"detail": f"{db_prod.name} only has {db_prod.stock_qty} unit(s) left in stock."},
+                                status=status.HTTP_400_BAD_REQUEST,
+                            )
+                        db_prod.stock_qty = F("stock_qty") - item["quantity"]
+                        db_prod.save(update_fields=["stock_qty"])
+
                 order = Order.objects.create(
                     user=owner,
                     order_reference=order_ref,
@@ -306,3 +323,70 @@ class UpiQrSvgView(APIView):
         response = HttpResponse(svg, content_type="image/svg+xml; charset=utf-8")
         response["Cache-Control"] = "no-store"
         return response
+
+
+class CatalogListView(APIView):
+    """Returns active products (with live MySQL stock) and active promo codes."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def get(self, request):
+        products = Product.objects.filter(is_active=True)
+        promos = PromoCode.objects.filter(is_active=True)
+        return Response(
+            {
+                "products": ProductSerializer(products, many=True).data,
+                "promos": PromoCodeSerializer(promos, many=True).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class OrderCancelView(APIView):
+    """Allows the authenticated owner to cancel a pending/dispatched order and restore stock."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, order_ref: str):
+        with transaction.atomic():
+            order = (
+                Order.objects.select_for_update()
+                .filter(order_reference=order_ref.strip().upper(), user=request.user)
+                .prefetch_related("items")
+                .first()
+            )
+            if not order:
+                return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+            if order.status == "cancelled":
+                return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
+            if order.status not in ("pending_payment", "dispatched"):
+                return Response(
+                    {"detail": "This order can no longer be cancelled."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            for item in order.items.all():
+                Product.objects.filter(id=item.product_id).update(stock_qty=F("stock_qty") + item.quantity)
+            order.status = "cancelled"
+            if order.payment_status == "pending_verification":
+                order.payment_status = "failed"
+            order.save(update_fields=["status", "payment_status"])
+        return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
+
+
+class OrderReturnView(APIView):
+    """Allows the authenticated owner to request a return on an eligible order."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, order_ref: str):
+        reason = str((request.data or {}).get("reason") or "Customer requested return").strip()[:300]
+        order = Order.objects.filter(order_reference=order_ref.strip().upper(), user=request.user).prefetch_related("items").first()
+        if not order:
+            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+        if order.status == "cancelled":
+            return Response({"detail": "Cancelled orders cannot be returned."}, status=status.HTTP_400_BAD_REQUEST)
+        order.return_requested = True
+        order.return_reason = reason or "Customer requested return"
+        order.save(update_fields=["return_requested", "return_reason"])
+        return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)

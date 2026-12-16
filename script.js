@@ -295,7 +295,11 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 const BOTTLE_LABELS={rose:['ROSE','COLLECTION'],amber:['AMBER','COLLECTION'],velvet:['VELVET','COLLECTION'],oud:['OUD','COLLECTION'],bloom:['PETAL','COLLECTION'],saffron:['SAFFRON','COLLECTION'],neroli:['NEROLI','COLLECTION'],cedar:['CEDAR','COLLECTION'],coffret:['DISCOVERY','COFFRET'],trial:['TRIAL','DROP'],noir:['NOIR','ÉDITION']};
 function bottleFigure(tone='noir'){const [a,b]=BOTTLE_LABELS[tone]||BOTTLE_LABELS.noir;return `<div class="mini-bottle ${tone}"><div class="mini-cap"></div><div class="mini-neck"></div><div class="mini-body"><div class="mini-label"><small>MERIDIAN MYSTICS</small><b>${a}<br>${b}</b><i>EAU DE PARFUM</i></div></div></div>`}
 function bottle(tone='noir',small=false){return `<div class="product-visual ${tone} ${small?'small':''}"><div class="visual-glow"></div>${bottleFigure(tone)}<span class="visual-spark">✦</span></div>`}
-function productCard(p){return `<article class="product-card reveal"><button class="quick-view-btn" type="button" data-quick="${p.id}">QUICK VIEW</button><button class="wish ${wishlist.includes(p.id)?'saved':''}" data-wish="${p.id}" aria-label="Save ${p.name}">${wishlist.includes(p.id)?'♥':'♡'}</button><button class="product-open" data-product="${p.id}">${bottle(p.tone)}<span class="card-badge">${p.badge}</span><span class="card-view">DISCOVER ↗</span></button><div class="card-info"><div><span class="card-tag">${p.tag}</span><h3><button data-product="${p.id}">${p.name}</button></h3><p>${p.notes}</p><div class="card-meta-line">${FAMILY_LABELS[p.family]||''} · ${p.longevity}</div></div><b>${money(p.price)}</b></div><button class="quick-add" data-add="${p.id}">ADD TO BAG <span>+</span></button></article>`}
+function productCard(p){
+ const stock=typeof p.stock_qty==='number'?p.stock_qty:50;
+ const stockTag=stock===0?'<span class="stock-pill out">OUT OF STOCK</span>':stock<=5?`<span class="stock-pill">ONLY ${stock} LEFT</span>`:'';
+ return `<article class="product-card reveal"><button class="quick-view-btn" type="button" data-quick="${p.id}">QUICK VIEW</button><button class="wish ${wishlist.includes(p.id)?'saved':''}" data-wish="${p.id}" aria-label="Save ${p.name}">${wishlist.includes(p.id)?'♥':'♡'}</button><button class="product-open" data-product="${p.id}">${bottle(p.tone)}<span class="card-badge">${p.badge}</span><span class="card-view">DISCOVER ↗</span></button><div class="card-info"><div><span class="card-tag">${p.tag}${stockTag}</span><h3><button data-product="${p.id}">${p.name}</button></h3><p>${p.notes}</p><div class="card-meta-line">${FAMILY_LABELS[p.family]||''} · ${p.longevity}</div></div><b>${money(p.price)}</b></div><button class="quick-add" data-add="${p.id}" ${stock===0?'disabled':''}>${stock===0?'OUT OF STOCK':'ADD TO BAG <span>+</span>'}</button></article>`;
+}
 function resetCollectionFilters(){
  activeFilter='all';collectionQuery='';activeOccasion='all';activeIntensity='all';activePrice='all';
  if($('#collection-search'))$('#collection-search').value='';
@@ -444,9 +448,26 @@ function go(page,instantScroll=false,fromPopState=false,restoreY=null){
   activateNext();
  }
  if(!fromPopState){
-  const targetHash='#'+page;
-  if(location.hash!==targetHash)history.pushState({page},'',targetHash);
+  const targetPath=page==='home'?'/':page==='product'&&currentProduct?`/product/${currentProduct.id}`:`/${page}`;
+  if(location.pathname!==targetPath)history.pushState({page,productId:currentProduct?.id||null},'',targetPath);
  }
+}
+function injectProductJsonLd(p,price){
+ const old=document.getElementById('ld-product-schema');
+ if(old)old.remove();
+ if(!p)return;
+ const s=document.createElement('script');
+ s.id='ld-product-schema';
+ s.type='application/ld+json';
+ s.textContent=JSON.stringify({
+  '@context':'https://schema.org/',
+  '@type':'Product',
+  name:p.name,
+  description:p.desc,
+  brand:{'@type':'Brand',name:'Meridian Mystics'},
+  offers:{'@type':'Offer',priceCurrency:'INR',price:String(price),availability:(typeof p.stock_qty==='number'&&p.stock_qty===0)?'https://schema.org/OutOfStock':'https://schema.org/InStock'}
+ });
+ document.head.appendChild(s);
 }
 function goBackFromProduct(){
  const target=lastPageBeforeProduct||'collection';
@@ -465,7 +486,8 @@ function openProduct(id,size=null){
  const price=unitPrice(p,activeSize);
  const related=products.filter(x=>x.id!==p.id&&x.id!=='coffret').slice(0,3);
  const backLabel=PAGE_LABELS[lastPageBeforeProduct]||'COLLECTION';
- $('#product-detail').innerHTML=`<div class="product-back-bar"><button type="button" class="product-back-btn" data-back-product>← BACK TO ${backLabel}</button></div><div class="detail-art">${bottle(p.tone)}</div><div class="detail-copy"><p class="eyebrow">${p.tag}</p><h1>${p.name.split(' ').slice(0,-1).join(' ')} <em>${p.name.split(' ').slice(-1)}</em></h1><div class="detail-rating" id="detail-rating-line">★★★★★ <span>4.9 · Verified collectors</span></div><strong class="detail-price" id="detail-price">${money(price)}</strong><span class="detail-size">EAU DE PARFUM · ${activeSize}</span><div class="size-row">${sizeChoices.map(s=>`<button type="button" class="size-pill ${s===activeSize?'active':''}" data-pick-size="${s}">${s}</button>`).join('')}</div><p>${p.desc}</p><div class="pyramid-grid"><div><small>TOP NOTES</small><b>${p.top}</b></div><div><small>HEART NOTES</small><b>${p.heart}</b></div><div><small>BASE NOTES</small><b>${p.base}</b></div></div><div class="drydown-timeline"><div class="drydown-head"><span>SCENT EVOLUTION TIMELINE</span><span>${p.longevity}</span></div><div class="drydown-steps"><div class="drydown-step"><small>0–15 MIN · OPENING</small><b>First Impression</b><span>${p.top}</span></div><div class="drydown-step"><small>30–90 MIN · HEART</small><b>The Unfolding</b><span>${p.heart}</span></div><div class="drydown-step"><small>4–12 HRS · DRY-DOWN</small><b>Lasting Memory</b><span>${p.base}</span></div></div></div><div class="meters"><div class="meter-row"><span>LONGEVITY</span><div class="meter-bar"><i style="width:${p.intensity}%"></i></div><b>${p.longevity}</b></div><div class="meter-row"><span>SILLAGE</span><div class="meter-bar"><i style="width:${Math.min(100,p.intensity-6)}%"></i></div><b>${p.sillage}</b></div></div><div class="detail-actions"><button class="primary-btn" id="detail-add-btn" data-add="${p.id}" data-size="${activeSize}">ADD TO BAG — ${money(price)} <span>+</span></button><button class="wish-large" data-wish="${p.id}">${wishlist.includes(p.id)?'♥ SAVED':'♡ SAVE'}</button></div><p class="shipping-line">✦ Complimentary shipping on orders above ₹1,499 · Code NEWYEAR20 for 20% off</p><button class="back-link" type="button" data-back-product>← BACK TO ${backLabel}</button></div><div class="reviews-section" id="product-reviews-box"><div class="reviews-head"><div><p class="eyebrow">COLLECTOR IMPRESSIONS</p><h2>Verified <em>reviews.</em></h2></div><span id="reviews-summary-badge" class="carousel-counter">LOADING…</span></div><div class="reviews-layout"><div class="reviews-list" id="reviews-list"></div><form class="review-form-card" id="product-review-form"><h3>Share your impression</h3><select name="rating"><option value="5">★★★★★ — 5 / 5</option><option value="4">★★★★☆ — 4 / 5</option><option value="3">★★★☆☆ — 3 / 5</option></select><select name="longevity_note"><option value="10+ hrs">Lasted 10+ hrs</option><option value="8–10 hrs">Lasted 8–10 hrs</option><option value="6–8 hrs">Lasted 6–8 hrs</option></select><textarea name="comment" required minlength="6" maxlength="600" rows="3" placeholder="How did the dry-down feel on your skin?"></textarea><button type="submit" class="outline-btn">POST VERIFIED REVIEW ↗</button><p class="form-note" id="review-feedback"></p></form></div></div><div class="related-section" style="grid-column:1/-1"><h2>You may also <em>adore.</em></h2><div class="product-grid">${related.map(productCard).join('')}</div></div>`;
+ $('#product-detail').innerHTML=`<div class="product-back-bar"><button type="button" class="product-back-btn" data-back-product>← BACK TO ${backLabel}</button></div><div class="detail-art"><div id="detail-gallery-stage">${bottle(p.tone)}</div><div class="detail-gallery-tabs"><button type="button" class="detail-gallery-tab active" data-gallery="bottle">FLACON</button><button type="button" class="detail-gallery-tab" data-gallery="box">KEEPSAKE BOX</button></div></div><div class="detail-copy"><p class="eyebrow">${p.tag}${typeof p.stock_qty==='number'&&p.stock_qty<=5?`<span class="stock-pill ${p.stock_qty===0?'out':''}">${p.stock_qty===0?'OUT OF STOCK':`ONLY ${p.stock_qty} LEFT`}</span>`:''}</p><h1>${p.name.split(' ').slice(0,-1).join(' ')} <em>${p.name.split(' ').slice(-1)}</em></h1><div class="detail-rating" id="detail-rating-line">★★★★★ <span>4.9 · Verified collectors</span></div><strong class="detail-price" id="detail-price">${money(price)}</strong><span class="detail-size">EAU DE PARFUM · ${activeSize}</span><div class="size-row">${sizeChoices.map(s=>`<button type="button" class="size-pill ${s===activeSize?'active':''}" data-pick-size="${s}">${s}</button>`).join('')}</div><p>${p.desc}</p><div class="pyramid-grid"><div><small>TOP NOTES</small><b>${p.top}</b></div><div><small>HEART NOTES</small><b>${p.heart}</b></div><div><small>BASE NOTES</small><b>${p.base}</b></div></div><div class="drydown-timeline"><div class="drydown-head"><span>SCENT EVOLUTION TIMELINE</span><span>${p.longevity}</span></div><div class="drydown-steps"><div class="drydown-step"><small>0–15 MIN · OPENING</small><b>First Impression</b><span>${p.top}</span></div><div class="drydown-step"><small>30–90 MIN · HEART</small><b>The Unfolding</b><span>${p.heart}</span></div><div class="drydown-step"><small>4–12 HRS · DRY-DOWN</small><b>Lasting Memory</b><span>${p.base}</span></div></div></div><div class="meters"><div class="meter-row"><span>LONGEVITY</span><div class="meter-bar"><i style="width:${p.intensity}%"></i></div><b>${p.longevity}</b></div><div class="meter-row"><span>SILLAGE</span><div class="meter-bar"><i style="width:${Math.min(100,p.intensity-6)}%"></i></div><b>${p.sillage}</b></div></div><div class="detail-actions"><button class="primary-btn" id="detail-add-btn" data-add="${p.id}" data-size="${activeSize}" ${p.stock_qty===0?'disabled':''}>${p.stock_qty===0?'OUT OF STOCK':`ADD TO BAG — ${money(price)} <span>+</span>`}</button><button class="wish-large" data-wish="${p.id}">${wishlist.includes(p.id)?'♥ SAVED':'♡ SAVE'}</button></div><p class="shipping-line">✦ Complimentary shipping on orders above ₹1,499 · Code NEWYEAR20 for 20% off</p><button class="back-link" type="button" data-back-product>← BACK TO ${backLabel}</button></div><div class="reviews-section" id="product-reviews-box"><div class="reviews-head"><div><p class="eyebrow">COLLECTOR IMPRESSIONS</p><h2>Verified <em>reviews.</em></h2></div><span id="reviews-summary-badge" class="carousel-counter">LOADING…</span></div><div class="reviews-layout"><div class="reviews-list" id="reviews-list"></div><form class="review-form-card" id="product-review-form"><h3>Share your impression</h3><select name="rating"><option value="5">★★★★★ — 5 / 5</option><option value="4">★★★★☆ — 4 / 5</option><option value="3">★★★☆☆ — 3 / 5</option></select><select name="longevity_note"><option value="10+ hrs">Lasted 10+ hrs</option><option value="8–10 hrs">Lasted 8–10 hrs</option><option value="6–8 hrs">Lasted 6–8 hrs</option></select><textarea name="comment" required minlength="6" maxlength="600" rows="3" placeholder="How did the dry-down feel on your skin?"></textarea><button type="submit" class="outline-btn">POST VERIFIED REVIEW ↗</button><p class="form-note" id="review-feedback"></p></form></div></div><div class="related-section" style="grid-column:1/-1"><h2>You may also <em>adore.</em></h2><div class="product-grid">${related.map(productCard).join('')}</div></div>`;
+ injectProductJsonLd(p,price);
  loadProductReviews(p.id);
  go('product');
 }
@@ -479,7 +501,7 @@ async function loadProductReviews(productId){
   if(badgeEl)badgeEl.textContent=`${data.average_rating} ★ · ${data.count} ${data.count===1?'REVIEW':'REVIEWS'}`;
   if(ratingLine)ratingLine.innerHTML=`★★★★★ <span>${data.average_rating} · ${data.count?`${data.count} verified reviews`:'Verified collectors'}</span>`;
   listEl.innerHTML=data.reviews.length
-   ?data.reviews.map(r=>`<article class="review-item"><div class="review-item-top"><span>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><small>${r.longevity_note}</small></div><p>“${r.comment}”</p><small>${r.author.toUpperCase()} · VERIFIED MEMBER</small></article>`).join('')
+   ?data.reviews.map(r=>`<article class="review-item"><div class="review-item-top"><span>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><small>${r.longevity_note}</small></div><p>“${r.comment}”</p><small>${r.author.toUpperCase()}${r.verified_buyer?'<span class="verified-buyer-badge">✓ VERIFIED BUYER</span>':' · MEMBER'}</small></article>`).join('')
    :'<div class="member-empty">No member reviews for this fragrance yet. Sign in to share the first impression.</div>';
  }catch{
   if(badgeEl)badgeEl.textContent='4.9 ★';
@@ -502,7 +524,9 @@ function showCartPopup(p,size){
 }
 function add(id,size='50 ml',triggerBtn=null){
  const p=products.find(x=>x.id===id);if(!p)return;
+ if(typeof p.stock_qty==='number'&&p.stock_qty<=0){toast('This fragrance is currently out of stock');return;}
  const row=cart.find(x=>x.id===id&&(x.size||'50 ml')===size);
+ if(typeof p.stock_qty==='number'&&row&&row.qty>=p.stock_qty){toast(`Only ${p.stock_qty} available in stock`);return;}
  if(row)row.qty++;else cart.push({id:p.id,qty:1,size});
  persist();
  const bagBtn=$('#bag-open');
@@ -585,8 +609,11 @@ function updateAccountUI(){
   const ordersEl=$('#member-orders');
   const myOrders=orderHistory.filter(o=>!o.userEmail||o.userEmail===currentUser.email);
   ordersEl.innerHTML=myOrders.length?myOrders.map(o=>{
-   const itemSummary=o.items.map(i=>`${products.find(p=>p.id===i.id)?.name||i.id} × ${i.qty}`).join(', ');
-   return `<div class="member-order-row"><div><b>${o.order}</b><small>${itemSummary}</small><small>${o.details.city}, ${o.details.state} · ${o.details.payment}</small></div><div class="member-order-meta"><strong>${money(o.details.total)}</strong><button class="mini-link-btn" type="button" data-replay-order="${o.order}">WATCH DISPATCH ✦</button></div></div>`;
+   const itemSummary=o.items.map(i=>`${products.find(p=>p.id===i.id)?.name||i.product_name||i.id} × ${i.qty}`).join(', ');
+   const st=String(o.status||'dispatched').toUpperCase();
+   const canCancel=o.status==='pending_payment'||o.status==='dispatched';
+   const canReturn=o.status!=='cancelled'&&!o.return_requested;
+   return `<div class="member-order-row"><div><b>${o.order} · ${st}</b><small>${itemSummary}</small><small>${o.details.city}, ${o.details.state} · ${o.details.payment}${o.upi_utr?` (UTR ${o.upi_utr})`:''}</small>${o.return_requested?'<small style="color:var(--gold)">Return requested</small>':''}</div><div class="member-order-meta"><strong>${money(o.details.total)}</strong><div class="order-row-actions"><button class="order-mini-btn" type="button" data-invoice-order="${o.order}">GST INVOICE ⤓</button>${canCancel?`<button class="order-mini-btn danger" type="button" data-cancel-order="${o.order}">CANCEL</button>`:''}${canReturn?`<button class="order-mini-btn" type="button" data-return-order="${o.order}">RETURN</button>`:''}<button class="mini-link-btn" type="button" data-replay-order="${o.order}">DISPATCH ✦</button></div></div></div>`;
   }).join(''):'<div class="member-empty">No keepsake orders yet. Explore our signature scents to begin your story.</div>';
   const wishProds=wishlist.map(id=>products.find(p=>p.id===id)).filter(Boolean);
   $('#member-wish-count').textContent=wishProds.length;
@@ -698,6 +725,8 @@ function renderCheckout(){
  if($('#checkout-promo-input')&&activePromo)$('#checkout-promo-input').value=activePromo;
  if($('#checkout-promo-note'))$('#checkout-promo-note').textContent=activePromo?`${activePromo} applied — ${PROMO_CODES[activePromo].label} off!`:'';
  $('#checkout-shipping').textContent=ship?money(ship):'COMPLIMENTARY';
+ const gstEl=$('#checkout-gst');
+ if(gstEl)gstEl.textContent=money(Math.round(total-(total/1.18)));
  $('#checkout-total').textContent=money(total);
  syncUpiPaymentBox(total);
  const form=$('#checkout-form');
@@ -1480,6 +1509,10 @@ document.addEventListener('click',e=>{
  const pwToggle=e.target.closest('[data-toggle-pw]');if(pwToggle){const input=pwToggle.previousElementSibling;if(input){const show=input.type==='password';input.type=show?'text':'password';pwToggle.textContent=show?'HIDE':'SHOW';}return}
  const replayOrd=e.target.closest('[data-replay-order]');if(replayOrd){const found=orderHistory.find(o=>o.order===replayOrd.dataset.replayOrder);if(found){go('success',true);hydrateSuccess(found,true,true);}return}
  const backProd=e.target.closest('[data-back-product]');if(backProd){goBackFromProduct();return}
+ const galTab=e.target.closest('[data-gallery]');if(galTab&&currentProduct){$$('.detail-gallery-tab').forEach(b=>b.classList.toggle('active',b===galTab));const stage=$('#detail-gallery-stage');if(stage){stage.innerHTML=galTab.dataset.gallery==='box'?`<div class="detail-box-preview"><small>MERIDIAN MYSTICS · VELVET KEEPSAKE</small><b>${currentProduct.name}</b><span>Hand-sealed obsidian-crimson box · ${currentProduct.notes}</span><small>ATELIER EDITION</small></div>`:bottle(currentProduct.tone);}return}
+ const invBtn=e.target.closest('[data-invoice-order]');if(invBtn){const found=orderHistory.find(o=>o.order===invBtn.dataset.invoiceOrder);if(found)downloadOrderInvoice(found);return}
+ const canBtn=e.target.closest('[data-cancel-order]');if(canBtn){cancelUserOrder(canBtn.dataset.cancelOrder);return}
+ const retBtn=e.target.closest('[data-return-order]');if(retBtn){requestUserOrderReturn(retBtn.dataset.returnOrder);return}
  const goBtn=e.target.closest('[data-go],[data-page]');if(goBtn){e.preventDefault();go(goBtn.dataset.go||goBtn.dataset.page);return}
  const prod=e.target.closest('[data-product]');if(prod){openProduct(prod.dataset.product);return}
  const addBtn=e.target.closest('[data-add]');if(addBtn){add(addBtn.dataset.add,addBtn.dataset.size||'50 ml',addBtn);return}
@@ -1509,7 +1542,106 @@ $('#cart-popup-view').onclick=()=>{$('#cart-popup').classList.remove('show');dra
 $('#cart-popup-checkout').onclick=()=>{$('#cart-popup').classList.remove('show');proceedToCheckout()};
 $('#cart-popup').addEventListener('pointerenter',()=>clearTimeout(cartPopupTimer));
 $('#cart-popup').addEventListener('pointerleave',()=>{cartPopupTimer=setTimeout(()=>$('#cart-popup').classList.remove('show'),2600)});
-renderProducts();renderFinder('evening');updateBag();updateAccountUI();initLiveEnhancements();initGoogleAuth();
+renderProducts();renderFinder('evening');updateBag();updateAccountUI();initLiveEnhancements();initGoogleAuth();syncCatalogFromBackend();handleResetUrlParams();
+const initialPath=location.pathname.replace(/^\/+|\/+$/g,'');
 const initialHash=location.hash.replace('#','');
-if(initialHash&&initialHash!=='home'&&initialHash!=='product'&&$(`#page-${initialHash}`))go(initialHash,true,true);
+if(initialPath.startsWith('product/')){
+ const pid=initialPath.split('/')[1];
+ if(products.some(p=>p.id===pid))openProduct(pid);
+}else if(initialPath&&initialPath!=='index.html'&&$(`#page-${initialPath}`)){
+ go(initialPath,true,true);
+}else if(initialHash&&initialHash!=='home'&&initialHash!=='product'&&$(`#page-${initialHash}`)){
+ go(initialHash,true,true);
+}
+window.addEventListener('popstate',e=>{
+ const st=e.state;
+ if(st?.page==='product'&&st.productId)openProduct(st.productId);
+ else if(st?.page)go(st.page,true,true);
+});
 intro();reveal();
+
+async function syncCatalogFromBackend(){
+ try{
+  const res=await fetch(`${API_BASE}/api/store/catalog/`);
+  if(!res.ok)return;
+  const data=await res.json();
+  if(Array.isArray(data.products)&&data.products.length){
+   products.splice(0,products.length,...data.products);
+   renderProducts();
+  }
+  if(Array.isArray(data.promos)&&data.promos.length){
+   Object.keys(PROMO_CODES).forEach(k=>delete PROMO_CODES[k]);
+   data.promos.forEach(pr=>{PROMO_CODES[pr.code]={rate:Number(pr.rate),label:pr.label};});
+  }
+ }catch{}
+}
+function downloadOrderInvoice(o){
+ const d=o.details||{};
+ const total=Number(d.total||0);
+ const gst=Number(d.gst||Math.round(total-(total/1.18)));
+ const rows=(o.items||[]).map(i=>`<tr><td>${i.product_name||i.id} (${i.size||'50 ml'})</td><td>${i.qty}</td><td>₹${i.unit_price||0}</td><td>₹${(i.unit_price||0)*i.qty}</td></tr>`).join('');
+ const w=window.open('','_blank','width=780,height=860');
+ if(!w){toast('Please allow popups to view your GST invoice');return;}
+ w.document.write(`<!doctype html><html><head><title>Invoice ${o.order}</title><style>body{font-family:Georgia,serif;padding:36px;color:#1b0408}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:24px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th:last-child,td:last-child{text-align:right}</style></head><body><h1>MERIDIAN MYSTICS</h1><p>Tax Invoice · Order <b>${o.order}</b> · Tracking <b>${o.tracking_code||'—'}</b></p><hr><p><b>Billed To:</b> ${d.name} (${d.email})<br>${d.address}, ${d.city}, ${d.state} — ${d.pincode}<br><b>Payment:</b> ${d.payment}${o.upi_utr?` (UTR: ${o.upi_utr})`:''} · <b>Status:</b> ${String(o.status||'').toUpperCase()}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p style="text-align:right">Shipping: ${d.shipping?`₹${d.shipping}`:'COMPLIMENTARY'}<br>Included GST (18%): ₹${gst}<br><b>Total Paid: ₹${total}</b></p><script>window.print();<\/script></body></html>`);
+ w.document.close();
+}
+async function cancelUserOrder(orderRef){
+ try{
+  const res=await apiFetch(`/api/store/orders/${encodeURIComponent(orderRef)}/cancel/`,{method:'POST'});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok){toast(d.detail||'Could not cancel order');return;}
+  orderHistory=orderHistory.map(o=>o.order===orderRef?{...d,userEmail:currentUser?.email}:o);
+  localStorage.setItem('mm_orders',JSON.stringify(orderHistory));
+  updateAccountUI();syncCatalogFromBackend();
+  toast(`Order ${orderRef} cancelled`);
+ }catch{toast('Unable to cancel order right now');}
+}
+async function requestUserOrderReturn(orderRef){
+ try{
+  const res=await apiFetch(`/api/store/orders/${encodeURIComponent(orderRef)}/return/`,{method:'POST',body:JSON.stringify({reason:'Customer requested return from account'})});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok){toast(d.detail||'Could not request return');return;}
+  orderHistory=orderHistory.map(o=>o.order===orderRef?{...d,userEmail:currentUser?.email}:o);
+  localStorage.setItem('mm_orders',JSON.stringify(orderHistory));
+  updateAccountUI();
+  toast(`Return requested for ${orderRef}`);
+ }catch{toast('Unable to request return right now');}
+}
+function handleResetUrlParams(){
+ const qp=new URLSearchParams(location.search);
+ const uid=qp.get('reset_uid'),token=qp.get('reset_token');
+ if(uid&&token){
+  go('login',true,true);
+  const f=$('#reset-pw-confirm-form');
+  if(f){
+   f.hidden=false;
+   f.classList.add('active');
+   $('#signin-form')?.classList.remove('active');
+   $('#register-form')?.classList.remove('active');
+   f.dataset.uid=uid;f.dataset.token=token;
+  }
+ }
+}
+$('#download-invoice-btn')?.addEventListener('click',()=>{if(lastDisplayedOrder)downloadOrderInvoice(lastDisplayedOrder);});
+$('#forgot-pw-btn')?.addEventListener('click',()=>{const b=$('#forgot-pw-box');if(b)b.hidden=!b.hidden;});
+$('#forgot-pw-send')?.addEventListener('click',async()=>{
+ const email=String($('#forgot-pw-email')?.value||'').trim();
+ const fb=$('#forgot-pw-feedback');
+ if(!email){if(fb)fb.textContent='Please enter your email address.';return;}
+ try{
+  const res=await fetch(`${API_BASE}/api/auth/password-reset/request/`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+  const d=await res.json().catch(()=>({}));
+  if(fb)fb.textContent=d.detail||'If an account exists, a reset link has been sent.';
+ }catch{if(fb)fb.textContent='Could not send reset request.';}
+});
+$('#reset-pw-confirm-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const f=e.target,fb=$('#reset-confirm-feedback');
+ const password=String(new FormData(f).get('password')||'');
+ try{
+  const res=await fetch(`${API_BASE}/api/auth/password-reset/confirm/`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:f.dataset.uid,token:f.dataset.token,password})});
+  const d=await res.json().catch(()=>({}));
+  if(fb)fb.textContent=d.detail||'Unable to update password.';
+  if(res.ok){f.hidden=true;switchAuthTab('signin');toast('Password updated — please sign in');}
+ }catch{if(fb)fb.textContent='Could not update password.';}
+});

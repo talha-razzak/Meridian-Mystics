@@ -579,6 +579,28 @@ button.promo-item:hover{color:var(--gold)}
 .upi-pending-panel p{max-width:560px;margin:0 auto 18px;font-size:12px;line-height:1.75;color:#cbb5ae}
 .success-email-note{font-size:11px;color:var(--gold);letter-spacing:.5px;margin:6px 0 12px}
 .mini-bottle.trial .mini-body{background:linear-gradient(155deg,#5a2810,#280c05 60%,#120402);border-color:rgba(233,199,139,.55)}
+/* Studio Glass Depth, Verified Reviews, Forgot Password & Order Self-Service */
+.mini-bottle{filter:drop-shadow(0 22px 26px rgba(0,0,0,.62))}
+.mini-cap{background:linear-gradient(90deg,#8b6532,#f2d79c 38%,#b98d4c 72%,#6a4b21);box-shadow:inset 0 2px 4px rgba(255,255,255,.35)}
+.mini-neck{background:linear-gradient(90deg,#745326,#ecd198,#745326)}
+.mini-body{box-shadow:inset 10px 0 18px rgba(255,255,255,.11),inset -12px 0 20px rgba(0,0,0,.48),inset 0 -16px 26px rgba(233,199,139,.09)}
+.detail-gallery-tabs{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.detail-gallery-tab{padding:7px 14px;font-size:9px;letter-spacing:1.8px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:#cbb5ae;cursor:pointer}
+.detail-gallery-tab.active{border-color:var(--gold);color:var(--gold);background:rgba(233,199,139,.1)}
+.detail-box-preview{width:230px;height:290px;margin:0 auto;border:1px solid rgba(233,199,139,.5);background:linear-gradient(150deg,#3d0812,#190307);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;box-shadow:0 24px 40px rgba(0,0,0,.55)}
+.detail-box-preview small{font-size:8px;letter-spacing:3px;color:var(--gold)}
+.detail-box-preview b{font:500 22px var(--serif);color:#fff}
+.detail-box-preview span{font-size:10px;line-height:1.7;color:#cbb5ae}
+.stock-pill{display:inline-block;margin-left:8px;padding:3px 8px;font-size:8px;letter-spacing:1.5px;border:1px solid rgba(233,199,139,.4);color:var(--gold)}
+.stock-pill.out{border-color:#d96b6b;color:#f3a3a3}
+.verified-buyer-badge{display:inline-block;margin-left:8px;padding:2px 7px;font-size:8px;letter-spacing:1.2px;border:1px solid rgba(233,199,139,.45);color:var(--gold);vertical-align:middle}
+.auth-extra-row{display:flex;justify-content:flex-end;margin-top:6px}
+.link-btn{background:none;border:0;color:var(--gold);font-size:10px;letter-spacing:1px;cursor:pointer;text-decoration:underline;padding:0}
+.forgot-pw-box{margin-top:14px;padding:14px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+.order-row-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.order-mini-btn{padding:6px 10px;font-size:8px;letter-spacing:1.4px;border:1px solid var(--line);background:transparent;color:var(--ivory);cursor:pointer}
+.order-mini-btn:hover{border-color:var(--gold);color:var(--gold)}
+.order-mini-btn.danger:hover{border-color:#e07a7a;color:#f3a3a3}
 @media(max-width:650px){.upi-payment-box{grid-template-columns:1fr}.upi-qr-wrap{max-width:210px;margin:0 auto}}
 /* Button & Focus Polish */
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:1.5px solid var(--gold);outline-offset:2px}

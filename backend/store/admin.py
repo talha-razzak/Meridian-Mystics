@@ -1,7 +1,30 @@
 from django.contrib import admin, messages
 
 from .emails import send_order_confirmation_email
-from .models import ContactMessage, NewsletterSubscriber, Order, OrderItem, ProductReview, WishlistItem
+from .models import (
+    ContactMessage,
+    NewsletterSubscriber,
+    Order,
+    OrderItem,
+    Product,
+    ProductReview,
+    PromoCode,
+    WishlistItem,
+)
+
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "price", "stock_qty", "family", "badge", "is_active", "sort_order")
+    list_filter = ("family", "is_active", "occasion")
+    list_editable = ("price", "stock_qty", "is_active", "sort_order")
+    search_fields = ("id", "name", "notes")
+
+
+@admin.register(PromoCode)
+class PromoCodeAdmin(admin.ModelAdmin):
+    list_display = ("code", "discount_percent", "label", "is_active")
+    list_editable = ("discount_percent", "is_active")
 
 
 class OrderItemInline(admin.TabularInline):

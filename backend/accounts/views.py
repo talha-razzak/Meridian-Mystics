@@ -3,10 +3,16 @@ import logging
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import update_last_login
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import OperationalError, connections
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.csrf import ensure_csrf_cookie
+from store.emails import send_password_reset_email
 from rest_framework import status
 from rest_framework.authentication import CSRFCheck
 from rest_framework.exceptions import PermissionDenied
@@ -535,3 +541,60 @@ class DatabaseHealthView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class PasswordResetRequestView(APIView):
+    """Sends a password reset email when an email/password account exists (always returns 200 to prevent enumeration)."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+    throttle_scope = "auth_login"
+
+    def post(self, request):
+        email = str((request.data or {}).get("email") or "").strip().lower()
+        if email:
+            user = User.objects.filter(email__iexact=email, is_active=True).first()
+            if user:
+                uid = urlsafe_base64_encode(force_bytes(user.pk))
+                token = default_token_generator.make_token(user)
+                base_url = (settings.FRONTEND_URL or "https://meridian-mystics.vercel.app").rstrip("/")
+                reset_url = f"{base_url}/login?reset_uid={uid}&reset_token={token}"
+                send_password_reset_email(user, reset_url)
+        return Response(
+            {"detail": "If an account exists for that email, a reset link has been sent."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class PasswordResetConfirmView(APIView):
+    """Validates a password reset token and updates the user's password."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+    throttle_scope = "auth_login"
+
+    def post(self, request):
+        data = request.data or {}
+        uid = str(data.get("uid") or "").strip()
+        token = str(data.get("token") or "").strip()
+        new_password = str(data.get("password") or "")
+        if not uid or not token or not new_password:
+            return Response({"detail": "Reset link and new password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            user_id = force_str(urlsafe_base64_decode(uid))
+            user = User.objects.get(pk=user_id, is_active=True)
+        except Exception:
+            return Response({"detail": "Invalid or expired reset link."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not default_token_generator.check_token(user, token):
+            return Response({"detail": "Invalid or expired reset link."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as exc:
+            return Response({"detail": " ".join(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save(update_fields=["password"])
+        return Response({"detail": "Password updated. You can now sign in."}, status=status.HTTP_200_OK)

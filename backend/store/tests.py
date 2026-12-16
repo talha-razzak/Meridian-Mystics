@@ -200,3 +200,53 @@ class StoreApiTests(APITestCase):
         self.assertEqual(qr_ok.status_code, status.HTTP_200_OK)
         self.assertIn("image/svg+xml", qr_ok["Content-Type"])
         self.assertIn("#f6ead9", qr_ok.content.decode("utf-8"))
+
+        # Catalog endpoint returns seeded MySQL products & promos
+        cat_res = APIClient().get("/api/store/catalog/")
+        self.assertEqual(cat_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(any(p["id"] == "trial" and p["price"] == 10 for p in cat_res.data["products"]))
+
+        # Cancel order restores stock and enforces ownership (User B cannot cancel User A's order)
+        order_ref = ok.data["order"]
+        c_b = APIClient()
+        c_b.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token_b}")
+        self.assertEqual(c_b.post(f"/api/store/orders/{order_ref}/cancel/").status_code, status.HTTP_404_NOT_FOUND)
+        cancel_res = c_a.post(f"/api/store/orders/{order_ref}/cancel/")
+        self.assertEqual(cancel_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(cancel_res.data["status"], "cancelled")
+
+        # COD order allows return request and marks review as verified_buyer
+        cod = c_a.post(
+            "/api/store/orders/",
+            {
+                "name": "User A",
+                "email": "a@example.com",
+                "phone": "9876543210",
+                "address": "12 Marine Drive",
+                "city": "Mumbai",
+                "state": "Maharashtra",
+                "pincode": "400001",
+                "payment": "COD",
+                "items": [{"id": "noir", "size": "50 ml", "qty": 1}],
+            },
+            format="json",
+        )
+        self.assertEqual(cod.status_code, status.HTTP_201_CREATED)
+        ret = c_a.post(f"/api/store/orders/{cod.data['order']}/return/", {"reason": "Wrong size"}, format="json")
+        self.assertEqual(ret.status_code, status.HTTP_200_OK)
+        self.assertTrue(ret.data["return_requested"])
+        c_a.post(
+            "/api/store/reviews/",
+            {"product_id": "noir", "rating": 5, "longevity_note": "10+ hrs", "comment": "Bought and loved it!"},
+            format="json",
+        )
+        revs = APIClient().get("/api/store/reviews/?product_id=noir").data["reviews"]
+        self.assertTrue(revs[0]["verified_buyer"])
+
+        # SEO & Password reset endpoints
+        self.assertEqual(APIClient().get("/sitemap.xml").status_code, status.HTTP_200_OK)
+        self.assertEqual(APIClient().get("/robots.txt").status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            APIClient().post("/api/auth/password-reset/request/", {"email": "a@example.com"}, format="json").status_code,
+            status.HTTP_200_OK,
+        )

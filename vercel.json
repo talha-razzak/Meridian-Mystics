@@ -4,6 +4,10 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "http://3.104.228.237/api/$1" },
     { "source": "/admin/(.*)", "destination": "http://3.104.228.237/admin/$1" },
+    { "source": "/sitemap.xml", "destination": "http://3.104.228.237/sitemap.xml" },
+    { "source": "/robots.txt", "destination": "http://3.104.228.237/robots.txt" },
+    { "source": "/(collection|story|contact|login|checkout|success)", "destination": "/index.html" },
+    { "source": "/product/(.*)", "destination": "/index.html" },
     { "source": "/", "destination": "/index.html" }
   ]
 }

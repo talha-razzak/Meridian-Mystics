@@ -1,8 +1,33 @@
 """Root URL configuration for Meridian Mystics."""
 from django.conf import settings
 from django.contrib import admin
-from django.http import FileResponse, Http404
-from django.urls import include, path
+from django.http import FileResponse, Http404, HttpResponse
+from django.urls import include, path, re_path
+
+
+def serve_sitemap(request):
+    base = request.build_absolute_uri("/").rstrip("/")
+    from store.catalog import CATALOG
+
+    urls = [
+        f"{base}/",
+        f"{base}/collection",
+        f"{base}/story",
+        f"{base}/contact",
+    ] + [f"{base}/product/{pid}" for pid in CATALOG.keys()]
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
+        + "</urlset>\n"
+    )
+    return HttpResponse(xml, content_type="application/xml; charset=utf-8")
+
+
+def serve_robots(request):
+    base = request.build_absolute_uri("/").rstrip("/")
+    txt = f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n"
+    return HttpResponse(txt, content_type="text/plain; charset=utf-8")
 
 
 def serve_frontend_asset(request, filename: str):
@@ -34,4 +59,7 @@ urlpatterns = [
     path("assets/og-preview.svg", serve_frontend_asset, {"filename": "assets/og-preview.svg"}),
     path("assets/og-preview.png", serve_frontend_asset, {"filename": "assets/og-preview.png"}),
     path("assets/upi-qr.png", serve_frontend_asset, {"filename": "assets/upi-qr.png"}),
+    path("sitemap.xml", serve_sitemap, name="sitemap"),
+    path("robots.txt", serve_robots, name="robots"),
+    re_path(r"^(collection|story|contact|login|checkout|success|product/[a-zA-Z0-9_-]+)/?$", serve_frontend_asset, {"filename": "index.html"}),
 ]
