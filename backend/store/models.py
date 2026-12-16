@@ -26,6 +26,12 @@ class Order(models.Model):
         ("Card", "Card"),
         ("COD", "Cash on Delivery"),
     )
+    PAYMENT_STATUSES = (
+        ("pending_verification", "Pending UPI Verification"),
+        ("paid", "Payment Confirmed"),
+        ("cod_pending", "Cash on Delivery"),
+        ("failed", "Payment Failed"),
+    )
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -43,6 +49,9 @@ class Order(models.Model):
     state = models.CharField(max_length=120)
     pincode = models.CharField(max_length=10)
     payment_method = models.CharField(max_length=16, choices=PAYMENT_METHODS, default="UPI")
+    upi_utr = models.CharField(max_length=64, blank=True)
+    payment_status = models.CharField(max_length=32, choices=PAYMENT_STATUSES, default="pending_verification")
+    confirmation_sent = models.BooleanField(default=False)
     promo_code = models.CharField(max_length=32, blank=True)
     subtotal = models.PositiveIntegerField()
     discount_amount = models.PositiveIntegerField(default=0)

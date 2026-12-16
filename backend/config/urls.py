@@ -12,6 +12,7 @@ def serve_frontend_asset(request, filename: str):
         "script.js": "application/javascript; charset=utf-8",
         "assets/og-preview.svg": "image/svg+xml",
         "assets/og-preview.png": "image/png",
+        "assets/upi-qr.png": "image/png",
     }
     content_type = allowed.get(filename)
     if not content_type:
@@ -32,4 +33,5 @@ urlpatterns = [
     path("script.js", serve_frontend_asset, {"filename": "script.js"}),
     path("assets/og-preview.svg", serve_frontend_asset, {"filename": "assets/og-preview.svg"}),
     path("assets/og-preview.png", serve_frontend_asset, {"filename": "assets/og-preview.png"}),
+    path("assets/upi-qr.png", serve_frontend_asset, {"filename": "assets/upi-qr.png"}),
 ]

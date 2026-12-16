@@ -11,9 +11,11 @@ CATALOG = {
     "neroli": {"name": "Neroli Meridian", "price": 1649},
     "cedar": {"name": "Cedar Reverie", "price": 2299},
     "coffret": {"name": "Discovery Coffret (5×2 ml)", "price": 699},
+    "trial": {"name": "Atelier Trial Drop", "price": 10},
 }
 
 SIZE_MULTIPLIERS = {
+    "2 ml": 1.0,
     "2 ml × 5": 1.0,
     "30 ml": 0.72,
     "50 ml": 1.0,
@@ -27,6 +29,14 @@ PROMO_RATES = {
 
 FREE_SHIPPING_THRESHOLD = 1499
 STANDARD_SHIPPING_FEE = 99
+
+
+def calculate_shipping(items: list[dict], after_discount: int) -> int:
+    if after_discount >= FREE_SHIPPING_THRESHOLD:
+        return 0
+    if items and all((row.get("id") or row.get("product_id")) == "trial" for row in items):
+        return 0
+    return STANDARD_SHIPPING_FEE
 
 
 def calculate_unit_price(product_id: str, size: str = "50 ml") -> int:

@@ -1,5 +1,6 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 
+from .emails import send_order_confirmation_email
 from .models import ContactMessage, NewsletterSubscriber, Order, OrderItem, ProductReview, WishlistItem
 
 
@@ -11,10 +12,43 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("order_reference", "email", "city", "payment_method", "total_amount", "status", "created_at")
-    list_filter = ("payment_method", "status")
-    search_fields = ("order_reference", "email", "full_name")
+    list_display = (
+        "order_reference",
+        "email",
+        "payment_method",
+        "payment_status",
+        "upi_utr",
+        "total_amount",
+        "status",
+        "confirmation_sent",
+        "created_at",
+    )
+    list_filter = ("payment_method", "payment_status", "status", "confirmation_sent")
+    search_fields = ("order_reference", "email", "full_name", "upi_utr")
     inlines = (OrderItemInline,)
+    actions = ("confirm_upi_payment_and_notify",)
+
+    @admin.action(description="Confirm payment received, mark dispatched & email buyer")
+    def confirm_upi_payment_and_notify(self, request, queryset):
+        confirmed = 0
+        for order in queryset:
+            order.payment_status = "paid"
+            order.status = "dispatched"
+            order.save(update_fields=["payment_status", "status"])
+            send_order_confirmation_email(order)
+            confirmed += 1
+        self.message_user(
+            request,
+            f"Confirmed payment and triggered buyer confirmation for {confirmed} order(s).",
+            level=messages.SUCCESS,
+        )
+
+    def save_model(self, request, obj, form, change):
+        if obj.payment_status == "paid" and obj.status == "pending_payment":
+            obj.status = "dispatched"
+        super().save_model(request, obj, form, change)
+        if obj.payment_status == "paid" and not obj.confirmation_sent:
+            send_order_confirmation_email(obj)
 
 
 @admin.register(WishlistItem)

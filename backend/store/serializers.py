@@ -23,9 +23,20 @@ class OrderCreateSerializer(serializers.Serializer):
     state = serializers.CharField(max_length=120)
     pincode = serializers.RegexField(regex=r"^\d{6}$")
     payment = serializers.ChoiceField(choices=["UPI", "Card", "COD"], default="UPI")
+    upi_utr = serializers.CharField(max_length=64, required=False, allow_blank=True, default="")
     promo = serializers.CharField(max_length=32, required=False, allow_blank=True, allow_null=True)
     gift_note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
     items = OrderItemInputSerializer(many=True, min_length=1, max_length=25)
+
+    def validate(self, attrs):
+        if attrs.get("payment") == "UPI":
+            utr = (attrs.get("upi_utr") or "").strip()
+            if len(utr) < 6:
+                raise serializers.ValidationError(
+                    {"upi_utr": "Please enter your UPI transaction / UTR reference ID (at least 6 characters)."}
+                )
+            attrs["upi_utr"] = utr
+        return attrs
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -44,7 +55,17 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ("order", "details", "items", "status", "tracking_code", "created_at")
+        fields = (
+            "order",
+            "details",
+            "items",
+            "status",
+            "payment_status",
+            "upi_utr",
+            "confirmation_sent",
+            "tracking_code",
+            "created_at",
+        )
 
     def get_details(self, obj):
         return {
@@ -56,6 +77,9 @@ class OrderSerializer(serializers.ModelSerializer):
             "state": obj.state,
             "pincode": obj.pincode,
             "payment": obj.payment_method,
+            "upi_utr": obj.upi_utr,
+            "payment_status": obj.payment_status,
+            "confirmation_sent": obj.confirmation_sent,
             "promo": obj.promo_code or None,
             "gift_note": obj.gift_note or "",
             "discount": obj.discount_amount,

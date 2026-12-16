@@ -11,11 +11,11 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .catalog import (
     CATALOG,
-    FREE_SHIPPING_THRESHOLD,
     PROMO_RATES,
-    STANDARD_SHIPPING_FEE,
+    calculate_shipping,
     calculate_unit_price,
 )
+from .emails import send_order_confirmation_email
 from .models import NewsletterSubscriber, Order, OrderItem, ProductReview, WishlistItem
 from .serializers import (
     ContactMessageSerializer,
@@ -102,12 +102,16 @@ class OrderListCreateView(APIView):
         applied_promo = raw_promo if promo_rate > 0 else ""
         discount = round(subtotal * promo_rate)
         after_discount = max(0, subtotal - discount)
-        shipping = 0 if after_discount >= FREE_SHIPPING_THRESHOLD else STANDARD_SHIPPING_FEE
+        shipping = calculate_shipping(data["items"], after_discount)
         total = after_discount + shipping
 
         order_ref = f"MM{str(int(time.time() * 1000))[-6:]}{secrets.token_hex(2).upper()}"
         tracking_code = f"IND-{secrets.token_hex(3).upper()}"
         owner = request.user if request.user and request.user.is_authenticated else None
+        payment_method = data["payment"]
+        is_upi = payment_method == "UPI"
+        payment_status = "pending_verification" if is_upi else ("cod_pending" if payment_method == "COD" else "paid")
+        order_status = "pending_payment" if is_upi else "dispatched"
 
         try:
             with transaction.atomic():
@@ -121,7 +125,10 @@ class OrderListCreateView(APIView):
                     city=data["city"].strip(),
                     state=data["state"].strip(),
                     pincode=data["pincode"],
-                    payment_method=data["payment"],
+                    payment_method=payment_method,
+                    upi_utr=(data.get("upi_utr") or "").strip(),
+                    payment_status=payment_status,
+                    status=order_status,
                     promo_code=applied_promo,
                     gift_note=(data.get("gift_note") or "").strip(),
                     tracking_code=tracking_code,
@@ -138,6 +145,9 @@ class OrderListCreateView(APIView):
                 {"detail": "Database is unavailable. Please try again shortly."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+
+        if not is_upi:
+            send_order_confirmation_email(order)
 
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 

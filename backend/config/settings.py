@@ -274,5 +274,24 @@ LOGGING = {
             "handlers": ["console"],
             "level": "INFO" if DEBUG else "WARNING",
         },
+        "store": {
+            "handlers": ["console"],
+            "level": "INFO" if DEBUG else "WARNING",
+        },
     },
 }
+
+# Email & UPI Configuration
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com").strip()
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = _env_bool("EMAIL_USE_TLS", default=True)
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "").strip() or EMAIL_HOST_USER or "orders@meridianmystics.in"
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+    if (EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and not RUNNING_TESTS)
+    else "django.core.mail.backends.console.EmailBackend"
+)
+UPI_VPA = os.getenv("UPI_VPA", "fitjersey.in@ptyes").strip()
+UPI_MERCHANT_NAME = os.getenv("UPI_MERCHANT_NAME", "Meridian Mystics").strip()
