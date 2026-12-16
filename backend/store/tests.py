@@ -192,3 +192,11 @@ class StoreApiTests(APITestCase):
         self.assertEqual(ok.data["details"]["total"], 10)
         self.assertEqual(ok.data["payment_status"], "pending_verification")
         self.assertEqual(ok.data["status"], "pending_payment")
+
+        # Dynamic amount-locked UPI QR SVG endpoint
+        qr_bad = APIClient().get("/api/store/upi-qr/?amount=0")
+        self.assertEqual(qr_bad.status_code, status.HTTP_400_BAD_REQUEST)
+        qr_ok = APIClient().get("/api/store/upi-qr/?amount=10")
+        self.assertEqual(qr_ok.status_code, status.HTTP_200_OK)
+        self.assertIn("image/svg+xml", qr_ok["Content-Type"])
+        self.assertIn("#f6ead9", qr_ok.content.decode("utf-8"))

@@ -1,8 +1,14 @@
+import io
 import secrets
 import time
+from urllib.parse import urlencode
 
+import qrcode
+import qrcode.image.svg
+from django.conf import settings
 from django.db import OperationalError, transaction
 from django.db.models import Avg
+from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -253,3 +259,50 @@ class ProductReviewListCreateView(APIView):
             },
         )
         return Response(ProductReviewSerializer(review).data, status=status.HTTP_201_CREATED)
+
+
+class UpiQrSvgView(APIView):
+    """Generates a dark-themed SVG UPI QR locked to the exact payable amount."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def get(self, request):
+        raw_amount = str(request.query_params.get("amount") or "").strip()
+        try:
+            amount_val = float(raw_amount)
+        except (TypeError, ValueError):
+            return Response({"detail": "A valid positive amount is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if amount_val <= 0 or amount_val > 500000:
+            return Response({"detail": "Amount must be between 1 and 500000."}, status=status.HTTP_400_BAD_REQUEST)
+
+        params = urlencode(
+            {
+                "pa": settings.UPI_VPA,
+                "pn": settings.UPI_MERCHANT_NAME,
+                "am": f"{amount_val:.2f}",
+                "cu": "INR",
+                "tn": "Meridian Mystics Order",
+            }
+        )
+        upi_uri = f"upi://pay?{params}"
+
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=10,
+            border=2,
+        )
+        qr.add_data(upi_uri)
+        qr.make(fit=True)
+
+        img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
+        buf = io.BytesIO()
+        img.save(buf)
+        svg = buf.getvalue().decode("utf-8")
+        svg = svg.replace('fill="#000000"', 'fill="#f6ead9"').replace("fill='#000000'", "fill='#f6ead9'")
+
+        response = HttpResponse(svg, content_type="image/svg+xml; charset=utf-8")
+        response["Cache-Control"] = "no-store"
+        return response

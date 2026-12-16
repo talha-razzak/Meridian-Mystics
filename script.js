@@ -736,11 +736,15 @@ function syncUpiPaymentBox(totalAmount){
  const isUpi=method==='UPI';
  box.hidden=!isUpi;
  if(utrInput)utrInput.required=isUpi;
- const amtEl=$('#upi-pay-amount');
- if(amtEl&&typeof totalAmount==='number')amtEl.textContent=money(totalAmount);
+ const amtEl=$('#upi-pay-amount'),qrImg=$('#upi-qr-img'),qrCap=$('#upi-qr-caption');
+ if(typeof totalAmount==='number'&&totalAmount>0){
+  if(amtEl)amtEl.textContent=money(totalAmount);
+  if(qrCap)qrCap.textContent=`EXACT AMOUNT · ${money(totalAmount)}`;
+  if(qrImg)qrImg.src=`${API_BASE}/api/store/upi-qr/?amount=${encodeURIComponent(totalAmount.toFixed(2))}`;
+ }
  const link=$('#upi-deep-link');
- if(link&&typeof totalAmount==='number'){
-  const params=new URLSearchParams({pa:UPI_VPA,pn:'Meridian Mystics',am:String(totalAmount),cu:'INR',tn:'Meridian Mystics Order'});
+ if(link&&typeof totalAmount==='number'&&totalAmount>0){
+  const params=new URLSearchParams({pa:UPI_VPA,pn:'Meridian Mystics',am:totalAmount.toFixed(2),cu:'INR',tn:'Meridian Mystics Order'});
   link.href=`upi://pay?${params.toString()}`;
  }
 }
